@@ -1,0 +1,26 @@
+[workspace]
+resolver = "2"
+members = ["pack", "carrier"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+
+[workspace.dependencies]
+blake3 = { version = "=1.8.9", default-features = false }
+sha2 = { version = "=0.11.3" }
+zstd = { version = "=0.14.3", default-features = false }
+libloading = "=0.8.9"
+napi-build = "=2.7.0"
+libc = "=0.2.192"
+
+[profile.dev]
+trim-paths = "none"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+trim-paths = "object"

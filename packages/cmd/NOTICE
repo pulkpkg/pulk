@@ -1,0 +1,50 @@
+tinyasr.blood
+Copyright 2026 Mahimai Raja J
+
+Licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This project contains or is derived from the following third-party work.
+
+1. tinyasr (https://github.com/dkaraush/tinyasr), Apache License 2.0.
+   The encoder, decoder, feature extraction (fbank), text tidy-up and the
+   TZF model reader in this repository are ports of tinyasr's Rust source
+   (model.rs, fbank.rs, text.rs, file.rs, session.rs, vad.rs, kernels.rs)
+   to Blood and Metal, checked against tinyasr commit c2e03f2.
+   reference/transcribe20.rs and reference/livetx.rs are written against
+   tinyasr's library.
+
+2. metal_bridge.m and metal_bridge.h are adapted from whisper.blood
+   (https://github.com/Heman10x-NGU/whisper.blood, src/metal_bridge.m),
+   itself copied from llama.blood (https://github.com/Heman10x-NGU/llama.blood).
+   Both are released under the MIT License:
+
+   MIT License
+
+   Copyright (c) 2026 Hemant
+
+   Permission is hereby granted, free of charge, to any person obtaining a copy
+   of this software and associated documentation files (the "Software"), to deal
+   in the Software without restriction, including without limitation the rights
+   to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+   copies of the Software, and to permit persons to whom the Software is
+   furnished to do so, subject to the following conditions:
+
+   The above copyright notice and this permission notice shall be included in all
+   copies or substantial portions of the Software.
+
+   THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+   LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+   OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+   SOFTWARE.
+
+3. The tinyasr models (downloaded separately, not part of this repository)
+   were trained primarily on YODAS v3 (https://huggingface.co/datasets/espnet/yodas3)
+   by ESPnet, licensed CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/).
+   See the dataset card for per-source attribution.
+
+4. Silero VAD (https://github.com/snakers4/silero-vad), MIT License,
+   Copyright (c) 2020-present Silero Team. vad.blood runs the silero_vad.onnx
+   model file (downloaded separately, not part of this repository); it is used under the same MIT terms as reproduced in item 2.

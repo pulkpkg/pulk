@@ -1,0 +1,47 @@
+{
+  "repos": [
+    {
+      "name": "pulk",
+      "owner": "pulkpkg",
+      "description": "Pulk repository tooling, security guardrails, and inline source catalogs",
+      "optIns": ["squash-history"],
+      "producesPulkPack": true,
+      "tier": "admin",
+      "publishes": ["js"]
+    },
+    {
+      "name": "aiah",
+      "owner": "aiahpkg",
+      "description": "On-device Gemini Nano Prompt API library for browser and Node",
+      "publishes": ["js"]
+    },
+    {
+      "name": "dokt",
+      "owner": "jdalton",
+      "description": "Court docket CLI and parser",
+      "optIns": ["squash-history"],
+      "publishes": ["none"]
+    },
+    {
+      "name": "ffi-pty",
+      "owner": "jdalton",
+      "description": "Cross-platform FFI pseudo-terminal library",
+      "optIns": ["squash-history"],
+      "publishes": ["none"]
+    },
+    {
+      "name": "frakt",
+      "owner": "jdalton",
+      "description": "Data-driven parser and formatter",
+      "optIns": ["squash-history"],
+      "publishes": ["none"]
+    },
+    {
+      "name": "th8h",
+      "owner": "th8h",
+      "description": "Multi-language JS/TS/JSX parser, query engine, and WASI runtime",
+      "optIns": ["squash-history"],
+      "publishes": ["none"]
+    }
+  ]
+}

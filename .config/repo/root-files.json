@@ -1,0 +1,7 @@
+{
+  "allow": {
+    "bin": "CLI entrypoint sources (bin/pulk.mts, bin/pulk-mcp.mts, bin/pulk-daemon.mts) compiled into dist/bin/.",
+    "bundles": "Distribution bundle definitions (bundles/agent-workflow) shipped by Pulk.",
+    "settings": "Repository GitHub settings schema and examples (settings/github-settings.schema.json)."
+  }
+}

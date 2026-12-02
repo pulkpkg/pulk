@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "pillars": {
+    "dry": {
+      "enabled": true,
+      "budgetPath": "data/dry/budget.json",
+      "scanRoots": ["src", "scripts", "packages"],
+      "excludePaths": ["packages/pasta/codemods"]
+    },
+    "parity": {
+      "enabled": true,
+      "budgetPath": "data/parity/budget.json",
+      "matrixDir": ".pulk/canon"
+    },
+    "perf": {
+      "enabled": true,
+      "baselinesPath": "data/perf/baselines.json",
+      "asmBudgetPath": "data/asm/budget.json",
+      "binaryBudgetPath": "data/binary/budget.json",
+      "proofsPath": "data/asm/proofs.generated.json",
+      "deoptConfigPath": ".config/deopt.json",
+      "commands": [["node", "packages/check/codify/checks/bundle-v8-proof.mts"]]
+    },
+    "cover": {
+      "enabled": true,
+      "budgetPath": "data/cover/budget.json",
+      "scanRoots": ["src", "scripts", "packages"]
+    }
+  }
+}

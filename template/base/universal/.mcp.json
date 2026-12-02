@@ -1,0 +1,119 @@
+{
+  "mcpServers": {
+    "pulk": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".pulk/scripts/mcp/pulk/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "PULK_MCP_CLIENT": "claude"
+      }
+    },
+    "pulk-1password": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".pulk/scripts/mcp/1password/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "PULK_MCP_CLIENT": "claude"
+      }
+    },
+    "pulk-fallow": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".pulk/scripts/mcp/fallow/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "PULK_MCP_CLIENT": "claude"
+      }
+    },
+    "pulk-fff": {
+      "args": [".config/mcp/launch-node.sh", ".pulk/scripts/mcp/fff/run.mts"],
+      "command": "sh",
+      "env": {
+        "PULK_MCP_CLIENT": "claude"
+      }
+    },
+    "pulk-grafana": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".pulk/scripts/mcp/grafana/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "PULK_MCP_CLIENT": "claude"
+      }
+    },
+    "pulk-linear": {
+      "type": "http",
+      "url": "https://mcp.linear.app/mcp"
+    },
+    "pulk-notion": {
+      "type": "http",
+      "url": "https://mcp.notion.com/mcp"
+    },
+    "pulk-agent-browser": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".pulk/scripts/mcp/agent-browser/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "PULK_MCP_CLIENT": "claude"
+      }
+    },
+    "pulk-browser": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".pulk/scripts/mcp/browser/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "PULK_MCP_CLIENT": "claude"
+      }
+    },
+    "pulk-agent-desktop": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".pulk/scripts/mcp/agent-desktop/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "PULK_MCP_CLIENT": "claude"
+      }
+    },
+    "pulk-readme": {
+      "type": "http",
+      "url": "https://docs.readme.com/mcp"
+    },
+    "pulk-refero": {
+      "type": "http",
+      "url": "https://api.refero.design/mcp"
+    },
+    "pulk-sanity": {
+      "type": "http",
+      "url": "https://mcp.sanity.io"
+    },
+    "pulk-slack": {
+      "args": [
+        ".config/mcp/launch-node.sh",
+        ".pulk/scripts/mcp/slack/run.mts"
+      ],
+      "command": "sh",
+      "env": {
+        "PULK_MCP_CLIENT": "claude"
+      }
+    },
+    "feet-slack": {
+      "oauth": {
+        "clientId": "1601185624273.8899143856786",
+        "callbackPort": 3118
+      },
+      "type": "http",
+      "url": "https://mcp.slack.com/mcp"
+    }
+  }
+}

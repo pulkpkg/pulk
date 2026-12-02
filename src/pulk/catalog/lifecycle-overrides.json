@@ -1,0 +1,25 @@
+{
+  "schemaVersion": 1,
+  "entries": {
+    "utility/constants/pulk": {
+      "status": "archived",
+      "reason": "Service endpoints, package identities, and centralized storage constants need an explicit project context.",
+      "readiness": "context adaptation required"
+    },
+    "utility/env/pulk": {
+      "status": "archived",
+      "reason": "Credentials, organization settings, service configuration, and home directories need explicit project configuration.",
+      "readiness": "context adaptation required"
+    },
+    "utility/paths/pulk": {
+      "status": "archived",
+      "reason": "Home, cache, tool store, and centralized source paths need configurable project-local roots. Retain the algorithms for path specialization.",
+      "readiness": "context adaptation required"
+    },
+    "utility/primordials/checks/primordials": {
+      "status": "archived",
+      "reason": "The primordial checker falls back to an installed package. Require a copied local surface before promoting this entry.",
+      "readiness": "context adaptation required"
+    }
+  }
+}

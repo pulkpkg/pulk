@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "maxCoverageIgnores": 678,
+  "maxIgnoredFiles": 380,
+  "maxUnreasonedIgnores": 181,
+  "maxDuplicatedPortTests": 0
+}

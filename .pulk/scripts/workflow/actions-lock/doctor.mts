@@ -1,0 +1,16 @@
+import { isMainModule } from '../../process/is-main-module.mts'
+import { runMain } from '../../process/main/run.mts'
+import type { ScriptMeta } from '../../process/main/run.mts'
+import { runActionsLockCommand } from './actions-lock.mts'
+
+const SCRIPT_META: ScriptMeta = {
+  describe: 'run the pinned GitHub Actions lock doctor operation',
+  help: 'Usage: pnpm run workflow:actions:lock:doctor [--json]',
+  json: 'native',
+  intents: ['run the pinned github actions lock doctor operation', 'workflow actions lock doctor'],
+  mutates: false,
+}
+
+if (isMainModule(import.meta.url)) {
+  runMain(() => runActionsLockCommand('doctor'), SCRIPT_META)
+}

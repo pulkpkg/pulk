@@ -1,0 +1,1554 @@
+{
+  "schemaVersion": 1,
+  "collection": {
+    "name": "Smart Fonts",
+    "url": "https://taylor.fyi/smartfonts/",
+    "howUrl": "https://taylor.fyi/smartfonts/how/",
+    "specUrl": "https://taylor.fyi/smartfonts/make.md",
+    "licensesUrl": "https://taylor.fyi/smartfonts/licenses/",
+    "note": "Clean-room structural pattern catalog only. No third-party font binaries, glyph outlines, or feature source code are copied into Pulk."
+  },
+  "patterns": [
+    {
+      "id": "color-syntax-and-swatch",
+      "title": "Color syntax lexers and inline color swatches",
+      "summary": "Chains contextual GSUB rules (calt/ccmp) over code tokens or hex color strings and paints multi-layer vector glyphs via COLR/CPAL palettes.",
+      "tables": ["GSUB", "COLR", "CPAL"],
+      "features": ["calt", "ccmp", "liga"],
+      "detectors": [
+        "colr_active_shaping_unmapped_glyphs",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "secret-and-pii-redaction",
+      "title": "On-screen secret, PII, and spoiler redaction",
+      "summary": "Matches token prefixes, key formats, spoiler delimiters, or word counts via wide ChainContextSubst rules and swaps visible characters for mask or foil glyphs while raw text stays unchanged.",
+      "tables": ["GSUB"],
+      "features": ["ccmp", "calt", "rlig"],
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_required_active_shaping",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "word-swap-and-translation",
+      "title": "Whole-word replacement, autocorrect, and translation",
+      "summary": "Collapses multi-letter words or phrases via LigatureSubst or ChainContextSubst into intermediate token glyphs and expands them via MultipleSubst into different words, translations, or homoglyph warnings.",
+      "tables": ["GSUB", "COLR", "CPAL"],
+      "features": ["calt", "liga", "ccmp", "ss12"],
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "inline-linter-and-editorial-markup",
+      "title": "Inline editorial proofreading, underlining, and safety badges",
+      "summary": "Scans word boundaries for idioms, clichés, dangerous shell flags, allergens, or risky clauses and injects underline, strikethrough, or superscript correction layers via GSUB + GPOS/COLR.",
+      "tables": ["GSUB", "GPOS", "COLR", "CPAL"],
+      "features": ["calt", "liga", "ccmp"],
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "calculator-and-converter",
+      "title": "Arithmetic calculators, checksums, and unit/time converters",
+      "summary": "Aligns digit pairs, Luhn check digits, timestamps, hex bytes, or CLI flags across sequential GSUB lookup passes using unmapped carry/register state glyphs.",
+      "tables": ["GSUB"],
+      "features": ["calt", "ccmp", "rlig"],
+      "detectors": [
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "embedded-model-and-autocomplete",
+      "title": "Embedded neural/sentiment classifiers and n-gram autocomplete",
+      "summary": "Compiles quantized linear/neural weights, BPE tokenizers, or n-gram completion tables into cascading GSUB substitution lookups and unmapped accumulator glyphs.",
+      "tables": ["GSUB", "COLR", "CPAL"],
+      "features": ["calt", "liga", "ccmp"],
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio",
+        "colr_active_shaping_unmapped_glyphs"
+      ]
+    },
+    {
+      "id": "chart-and-diagram-renderer",
+      "title": "Inline sparklines, gauges, flowcharts, and markdown widgets",
+      "summary": "Transforms bracketed numbers, percentages, FEN strings, scripts, or markdown syntax into composite bars, pies, boxes, arrows, and comic panels via GSUB, GPOS, fvar, and FeatureVariations.",
+      "tables": ["GSUB", "GPOS", "COLR", "CPAL", "fvar"],
+      "features": ["calt", "liga", "rvrn"],
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_smartfont_state_machine",
+        "gsub_feature_variations_active_shaping",
+        "gsub_heavy_program",
+        "gpos_heavy_program"
+      ]
+    },
+    {
+      "id": "game-and-board-state-machine",
+      "title": "Interactive games and board solvers (text-as-save-file)",
+      "summary": "Treats the typed character stream as a replayable input tape or board grid, evaluating physics, raycasting, minimax, or puzzle constraints across massive GSUB lookup chains and unmapped frame glyphs.",
+      "tables": ["GSUB", "GPOS", "COLR", "CPAL"],
+      "features": ["calt", "liga", "dlig", "ccmp"],
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "code-interpreter-and-shell",
+      "title": "Embedded programming language interpreters, shells, and browsers",
+      "summary": "Executes Brainfuck tapes, Lua loops, Rust expressions, shell commands, or simulated URL routes through multi-pass GSUB state transitions and 1-to-many output expansions.",
+      "tables": ["GSUB", "COLR", "CPAL"],
+      "features": ["calt", "liga", "ss02", "ccmp"],
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_multiple_subst_expansion",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "variable-axis-and-orthography-engine",
+      "title": "Custom variable-axis animations and linguistic orthography engines",
+      "summary": "Drives custom fvar axes (such as DRIP/FALL) paired with COLR/GSUB, or runs dictionary-scale phonetic, furigana, Arabic diacritic, and poetic meter analysis in GSUB/GPOS.",
+      "tables": ["GSUB", "GPOS", "fvar", "COLR", "CPAL"],
+      "features": ["calt", "rlig", "ccmp", "rvrn"],
+      "detectors": [
+        "fvar_custom_axes_active_shaping",
+        "gsub_heavy_program",
+        "gsub_required_active_shaping",
+        "gsub_wide_context_rule"
+      ]
+    }
+  ],
+  "entries": [
+    {
+      "id": "abacus",
+      "name": "Abacus",
+      "maker": "@codingwitharman",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/abacus/",
+      "referenceUrl": "https://fonts.arman.wtf",
+      "does": "Does the math after an equals sign.",
+      "pattern": "calculator-and-converter",
+      "detectors": [
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "allergensans",
+      "name": "Allergen Sans",
+      "maker": "@KarstenPalmer",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/allergensans/",
+      "referenceUrl": "https://kbdevs.github.io/font-exploration/#AllergenSans",
+      "does": "Marks the allergens in an ingredients list.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "arcfont",
+      "name": "Arc Font",
+      "maker": "@itseieio",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/arcfont/",
+      "referenceUrl": "https://eieio.games/arc-font/",
+      "does": "A web browser. Type a site’s address to open it.",
+      "pattern": "code-interpreter-and-shell",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_multiple_subst_expansion",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "biblefont",
+      "name": "Bible Font",
+      "maker": "@left_pad",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/biblefont/",
+      "referenceUrl": "https://biblefont.henry.ink",
+      "does": "Type a verse number and the verse appears.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "bloodmono",
+      "name": "Blood Mono",
+      "maker": "@robinbraemer",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/bloodmono/",
+      "referenceUrl": "https://robinbraemer.github.io/blood-mono/",
+      "repositoryUrl": "https://github.com/robinbraemer/blood-mono",
+      "does": "Colors code in a language called Blood. It also bleeds.",
+      "pattern": "variable-axis-and-orthography-engine",
+      "detectors": [
+        "fvar_custom_axes_active_shaping",
+        "gsub_heavy_program",
+        "gsub_required_active_shaping",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "blundermono",
+      "name": "Blunder Mono",
+      "maker": "@soydotrun",
+      "license": "MIT and SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/blundermono/",
+      "referenceUrl": "https://blunder-mono.vercel.app",
+      "does": "Grades your chess moves.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "brainfont",
+      "name": "BrainFont",
+      "maker": "@fabio914",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/brainfont/",
+      "referenceUrl": "https://github.com/fabio914/brainfuck-font",
+      "does": "Runs code in Brainfuck, a tiny programming language.",
+      "pattern": "code-interpreter-and-shell",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_multiple_subst_expansion",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "brainrotsans",
+      "name": "Brainrot Sans",
+      "maker": "edeyow",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/brainrotsans/",
+      "referenceUrl": "https://github.com/edeyow/brainrot-sans",
+      "does": "Turns proper English into internet slang.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "checkdigit",
+      "name": "Check Digit",
+      "maker": "@KarstenPalmer",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/checkdigit/",
+      "referenceUrl": "https://kbdevs.github.io/font-exploration/#CheckDigit",
+      "does": "Tells you if a card number is mistyped.",
+      "pattern": "calculator-and-converter",
+      "detectors": [
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "checkmate",
+      "name": "Checkmate",
+      "maker": "@taylor_",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/checkmate/",
+      "referenceUrl": "https://taylor.fyi/fonts/",
+      "does": "Plays chess against you.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "chessmono",
+      "name": "Chess Mono",
+      "maker": "@AarohMankad",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/chessmono/",
+      "referenceUrl": "https://aarohmankad.github.io/chess-mono/",
+      "does": "Plays the chess moves you type.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "childsafe",
+      "name": "Childsafe",
+      "maker": "@harpaljadeja",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/childsafe/",
+      "referenceUrl": "https://childsafe.harpaljadeja.com",
+      "repositoryUrl": "https://github.com/therealharpaljadeja/childsafe",
+      "does": "Blacks out swear words.",
+      "pattern": "secret-and-pii-redaction",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_required_active_shaping",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "chromatype",
+      "name": "Chromatype",
+      "maker": "Paul Irish",
+      "license": "Upstream repository license",
+      "collectionUrl": null,
+      "referenceUrl": "https://github.com/paulirish/chromatype",
+      "does": "Experimental chromatic COLR/CPAL and OpenType contextual color shaping typeface.",
+      "pattern": "color-syntax-and-swatch",
+      "detectors": [
+        "colr_active_shaping_unmapped_glyphs",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "cloakedsanspii",
+      "name": "Cloaked Sans PII",
+      "maker": "@abhijay_cloaked",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/cloakedsanspii/",
+      "referenceUrl": "https://cloaked.com/models/cypher-pii",
+      "does": "Highlights names, numbers and other private details.",
+      "pattern": "secret-and-pii-redaction",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_required_active_shaping",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "cloudruncostmono",
+      "name": "Cloud Run Cost Mono",
+      "maker": "@dylayed",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/cloudruncostmono/",
+      "referenceUrl": "https://cloud-run-cost-mono.web.app/",
+      "does": "Prices a Google Cloud command as you type it.",
+      "pattern": "calculator-and-converter",
+      "detectors": [
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "colorcoded",
+      "name": "Color Coded",
+      "maker": "@ericlu",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/colorcoded/",
+      "referenceUrl": "https://mixfont.com/experiments/color-coded",
+      "does": "Every word gets its own color.",
+      "pattern": "color-syntax-and-swatch",
+      "detectors": [
+        "colr_active_shaping_unmapped_glyphs",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "comicstrip",
+      "name": "Comic Strip",
+      "maker": "@ericclemmons",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/comicstrip/",
+      "referenceUrl": "https://github.com/ericclemmons/comic-strip-font",
+      "does": "Turns a script into a comic.",
+      "pattern": "chart-and-diagram-renderer",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_smartfont_state_machine",
+        "gsub_feature_variations_active_shaping",
+        "gsub_heavy_program",
+        "gpos_heavy_program"
+      ]
+    },
+    {
+      "id": "comicwords",
+      "name": "Comic Words",
+      "maker": "@codingwitharman",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/comicwords/",
+      "referenceUrl": "https://fonts.arman.wtf/comic/",
+      "does": "Looks normal until you type a funny word.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "comma",
+      "name": "Comma",
+      "maker": "@codingwitharman",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/comma/",
+      "referenceUrl": "https://fonts.arman.wtf/comma/",
+      "does": "A little pet that eats your words and reacts to them.",
+      "pattern": "embedded-model-and-autocomplete",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio",
+        "colr_active_shaping_unmapped_glyphs"
+      ]
+    },
+    {
+      "id": "contractsans",
+      "name": "Contract Sans",
+      "maker": "@KarstenPalmer",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/contractsans/",
+      "referenceUrl": "https://kbdevs.github.io/font-exploration/#ContractSans",
+      "does": "Highlights risky clauses and unfilled blanks.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "cronmono",
+      "name": "Cron Mono",
+      "maker": "@KarstenPalmer",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/cronmono/",
+      "referenceUrl": "https://kbdevs.github.io/font-exploration/#CronMono",
+      "does": "Labels each part of a cron schedule.",
+      "pattern": "calculator-and-converter",
+      "detectors": [
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "datatype",
+      "name": "Datatype",
+      "maker": "Frank Tisellano",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/datatype/",
+      "referenceUrl": "https://franktisellano.github.io/datatype/",
+      "does": "Turns numbers into charts.",
+      "pattern": "chart-and-diagram-renderer",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_smartfont_state_machine",
+        "gsub_feature_variations_active_shaping",
+        "gsub_heavy_program",
+        "gpos_heavy_program"
+      ]
+    },
+    {
+      "id": "delvesans",
+      "name": "Let’s Delve Into This Sans",
+      "maker": "Arya Bhushan",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/delvesans/",
+      "referenceUrl": "https://delvesans.straybug.com",
+      "does": "Rewrites whatever you type as AI slop.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "doom",
+      "name": "Doom",
+      "maker": "@refact_r",
+      "license": "MIT, with Freedoom art",
+      "collectionUrl": "https://taylor.fyi/smartfonts/doom/",
+      "referenceUrl": "https://refact0r.github.io/doom.ttf/",
+      "does": "Runs Doom. Type w to walk, a and d to turn.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "emotemono",
+      "name": "Emote Mono",
+      "maker": "@sanyampunia",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/emotemono/",
+      "referenceUrl": "https://emote-mono.sanyam.sh",
+      "does": "Turns :fire: into an emoji.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "etymoji",
+      "name": "Etymoji",
+      "maker": "@osoleve",
+      "license": "CC BY-SA 4.0",
+      "collectionUrl": "https://taylor.fyi/smartfonts/etymoji/",
+      "referenceUrl": "https://osoleve.github.io/magic-fonts/etymoji/",
+      "does": "Shows which language each word came from.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "fenwright",
+      "name": "FENwright",
+      "maker": "philatype",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/fenwright/",
+      "referenceUrl": "https://github.com/philatype/fenwright",
+      "does": "Draws the chess board you type.",
+      "pattern": "chart-and-diagram-renderer",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_smartfont_state_machine",
+        "gsub_feature_variations_active_shaping",
+        "gsub_heavy_program",
+        "gpos_heavy_program"
+      ]
+    },
+    {
+      "id": "ferristype",
+      "name": "Ferristype",
+      "maker": "@WalshyDev",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/ferristype/",
+      "referenceUrl": "https://ferristype.walshy.dev",
+      "does": "Runs Rust code.",
+      "pattern": "code-interpreter-and-shell",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_multiple_subst_expansion",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "fontemon",
+      "name": "Fontemon",
+      "maker": "Michael Mulet",
+      "license": "Free to share, not to sell",
+      "collectionUrl": "https://taylor.fyi/smartfonts/fontemon/",
+      "referenceUrl": "https://www.coderelay.io/fontemon.html",
+      "does": "A monster-battling game. Each key is the next frame.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "fontris",
+      "name": "Fontris",
+      "maker": "@zakurozakuro",
+      "license": "None listed",
+      "collectionUrl": "https://taylor.fyi/smartfonts/fontris/",
+      "referenceUrl": "https://45deg.github.io/fontris/",
+      "does": "Falling blocks. Type a and d to move, q to turn, x to drop.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "furiganamono",
+      "name": "Furigana Mono",
+      "maker": "@yurareru_dev",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/furiganamono/",
+      "referenceUrl": "https://yurareru.dev/furigana-mono",
+      "does": "Shows how to read Japanese, above each kanji.",
+      "pattern": "variable-axis-and-orthography-engine",
+      "detectors": [
+        "fvar_custom_axes_active_shaping",
+        "gsub_heavy_program",
+        "gsub_required_active_shaping",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "gamefont",
+      "name": "GameFont",
+      "maker": "@gkurttech",
+      "license": "MIT",
+      "collectionUrl": "https://taylor.fyi/smartfonts/gamefont/",
+      "referenceUrl": "https://gkurt.com/gamefont",
+      "does": "Five games in one font. Type snake to start.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "garden-verse",
+      "name": "Garden Verse",
+      "maker": "@caelin_sutch",
+      "license": "Upstream project license",
+      "collectionUrl": null,
+      "referenceUrl": "https://garden-verse.caelinsutch.com/",
+      "does": "Embeds a small sentiment model in the font to grow colored botanical illustrations from poetry.",
+      "pattern": "embedded-model-and-autocomplete",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio",
+        "colr_active_shaping_unmapped_glyphs"
+      ]
+    },
+    {
+      "id": "geistauto",
+      "name": "Geist Auto",
+      "maker": "@samschooler",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistauto/",
+      "referenceUrl": "https://geist-auto.sam.ink",
+      "does": "Fixes your typos on screen, in blue.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "geistcharts",
+      "name": "Geist Charts",
+      "maker": "@cyze_dev",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistcharts/",
+      "referenceUrl": "https://cyze.dev/projects/smart-fonts/",
+      "repositoryUrl": "https://github.com/blakecyze/smart-fonts",
+      "does": "Turns lists of numbers into tiny charts.",
+      "pattern": "chart-and-diagram-renderer",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_smartfont_state_machine",
+        "gsub_feature_variations_active_shaping",
+        "gsub_heavy_program",
+        "gpos_heavy_program"
+      ]
+    },
+    {
+      "id": "geistgpt",
+      "name": "Geist GPT",
+      "maker": "@easonwong_de",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistgpt/",
+      "referenceUrl": "https://easonwong.de/geist-gpt",
+      "does": "Guesses what you’ll type next.",
+      "pattern": "embedded-model-and-autocomplete",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio",
+        "colr_active_shaping_unmapped_glyphs"
+      ]
+    },
+    {
+      "id": "geisthex",
+      "name": "Geist Hex",
+      "maker": "@cyze_dev",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geisthex/",
+      "referenceUrl": "https://cyze.dev/projects/smart-fonts/",
+      "repositoryUrl": "https://github.com/blakecyze/smart-fonts",
+      "does": "Shows the color of every hex code.",
+      "pattern": "color-syntax-and-swatch",
+      "detectors": [
+        "colr_active_shaping_unmapped_glyphs",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "geistmarkdown",
+      "name": "Geist Markdown",
+      "maker": "@d2ac__",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistmarkdown/",
+      "referenceUrl": "https://geist-markdown.vercel.app",
+      "does": "Turns markdown into finished text.",
+      "pattern": "chart-and-diagram-renderer",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_smartfont_state_machine",
+        "gsub_feature_variations_active_shaping",
+        "gsub_heavy_program",
+        "gpos_heavy_program"
+      ]
+    },
+    {
+      "id": "geistmeow",
+      "name": "Geist Meow",
+      "maker": "@0xdhrv",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistmeow/",
+      "referenceUrl": "https://geist-meow.dhrv.pw",
+      "does": "Turns everything you type into cat.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "geistmonohighlight",
+      "name": "Geist Mono Highlight",
+      "maker": "@shuding",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistmonohighlight/",
+      "referenceUrl": "https://geist-mono-highlight.vercel.app",
+      "does": "Colors your code.",
+      "pattern": "color-syntax-and-swatch",
+      "detectors": [
+        "colr_active_shaping_unmapped_glyphs",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "geistproof",
+      "name": "Geist Proof",
+      "maker": "@samschooler",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistproof/",
+      "referenceUrl": "https://geist-proof.sam.ink",
+      "does": "Marks spelling and grammar, and writes the fix below.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "geistsecrets",
+      "name": "Geist Secrets",
+      "maker": "@cyze_dev",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistsecrets/",
+      "referenceUrl": "https://cyze.dev/projects/smart-fonts/",
+      "repositoryUrl": "https://github.com/blakecyze/smart-fonts",
+      "does": "Blacks out API keys and passwords.",
+      "pattern": "secret-and-pii-redaction",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_required_active_shaping",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "geistshortcuts",
+      "name": "Geist Shortcuts",
+      "maker": "@cyze_dev",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistshortcuts/",
+      "referenceUrl": "https://cyze.dev/projects/smart-fonts/",
+      "repositoryUrl": "https://github.com/blakecyze/smart-fonts",
+      "does": "Draws keyboard shortcuts as keys.",
+      "pattern": "chart-and-diagram-renderer",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_smartfont_state_machine",
+        "gsub_feature_variations_active_shaping",
+        "gsub_heavy_program",
+        "gpos_heavy_program"
+      ]
+    },
+    {
+      "id": "geistspoilers",
+      "name": "Geist Spoilers",
+      "maker": "@cyze_dev",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistspoilers/",
+      "referenceUrl": "https://cyze.dev/projects/smart-fonts/",
+      "repositoryUrl": "https://github.com/blakecyze/smart-fonts",
+      "does": "Hides the ending under foil.",
+      "pattern": "secret-and-pii-redaction",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_required_active_shaping",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "geistsubtext",
+      "name": "Geist Subtext",
+      "maker": "@cyze_dev",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/geistsubtext/",
+      "referenceUrl": "https://cyze.dev/projects/smart-fonts/",
+      "repositoryUrl": "https://github.com/blakecyze/smart-fonts",
+      "does": "Shrinks the hedging in your emails and shouts the passive aggression.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "hexagone",
+      "name": "Hexagone",
+      "maker": "@itseieio",
+      "license": "Apache 2.0",
+      "collectionUrl": "https://taylor.fyi/smartfonts/hexagone/",
+      "referenceUrl": "https://eieio.games/blog/hexagone",
+      "does": "Turns a hex color into RGB.",
+      "pattern": "calculator-and-converter",
+      "detectors": [
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "honestsans",
+      "name": "Honest Sans",
+      "maker": "edeyow",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/honestsans/",
+      "referenceUrl": "https://github.com/edeyow/honest-sans",
+      "does": "Turns office talk into what it really means.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "hunch",
+      "name": "Hunch",
+      "maker": "Matt Schwen",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/hunch/",
+      "referenceUrl": "https://hunch-ebon.vercel.app",
+      "does": "Finishes your words and answers questions.",
+      "pattern": "embedded-model-and-autocomplete",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio",
+        "colr_active_shaping_unmapped_glyphs"
+      ]
+    },
+    {
+      "id": "inboxsans",
+      "name": "Inbox Sans",
+      "maker": "@KarstenPalmer",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/inboxsans/",
+      "referenceUrl": "https://kbdevs.github.io/font-exploration/#InboxSans",
+      "does": "Catches blanks, bad dates and scam links in your email.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "kutmonoswatch",
+      "name": "Kut Mono Swatch",
+      "maker": "@jeffreyturns_",
+      "license": "Free to use, no changes",
+      "collectionUrl": "https://taylor.fyi/smartfonts/kutmonoswatch/",
+      "referenceUrl": "https://swatch.jeffreyturns.me",
+      "does": "Shows the color behind every color code.",
+      "pattern": "color-syntax-and-swatch",
+      "detectors": [
+        "colr_active_shaping_unmapped_glyphs",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "linguafranklin",
+      "name": "Lingua Franklin",
+      "maker": "General Translation",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/linguafranklin/",
+      "referenceUrl": "https://workshop.generaltranslation.dev/lingua-franklin",
+      "does": "Turns English into Spanish.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "mermaidsans",
+      "name": "Mermaid Sans",
+      "maker": "@ericclemmons",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/mermaidsans/",
+      "referenceUrl": "https://github.com/ericclemmons/mermaid-sans",
+      "does": "Draws a flowchart from text.",
+      "pattern": "chart-and-diagram-renderer",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_smartfont_state_machine",
+        "gsub_feature_variations_active_shaping",
+        "gsub_heavy_program",
+        "gpos_heavy_program"
+      ]
+    },
+    {
+      "id": "millennialsans",
+      "name": "Millennial Sans",
+      "maker": "@jnwng",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/millennialsans/",
+      "referenceUrl": "https://millenial-sans.5x5.studio",
+      "does": "Drops your capitals, except in names.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "minesweep",
+      "name": "Minesweep",
+      "maker": "@taylor_",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/minesweep/",
+      "referenceUrl": "https://taylor.fyi/fonts/",
+      "does": "Finds the mines for you.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "misesans",
+      "name": "Mise Sans",
+      "maker": "@nateotenti",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/misesans/",
+      "referenceUrl": "https://mise.nateotenti.com",
+      "does": "Finds the times and amounts in a recipe.",
+      "pattern": "embedded-model-and-autocomplete",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio",
+        "colr_active_shaping_unmapped_glyphs"
+      ]
+    },
+    {
+      "id": "moonotype",
+      "name": "Moonotype",
+      "maker": "@CherryJimbo",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/moonotype/",
+      "referenceUrl": "https://moonotype.jross.dev",
+      "does": "Runs Lua code.",
+      "pattern": "code-interpreter-and-shell",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_multiple_subst_expansion",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "obelmono",
+      "name": "Obel Mono",
+      "maker": "Cody Collier",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/obelmono/",
+      "referenceUrl": "https://typographic.systems/obel-mono",
+      "does": "Hides API keys on your screen. The real key is still in the file.",
+      "pattern": "secret-and-pii-redaction",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_required_active_shaping",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "paywallsans",
+      "name": "Paywall Sans",
+      "maker": "edeyow",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/paywallsans/",
+      "referenceUrl": "https://github.com/edeyow/paywall-sans",
+      "does": "Puts up a paywall after eight words.",
+      "pattern": "secret-and-pii-redaction",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_required_active_shaping",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "phrasesans",
+      "name": "Phrase Sans",
+      "maker": "@toshikawaa",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/phrasesans/",
+      "referenceUrl": "https://www.lingodew.com/phrase-sans",
+      "does": "Underlines idioms, for people learning English.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "plainsightmono",
+      "name": "Plainsight Mono",
+      "maker": "Mnemosyne Research Labs",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/plainsightmono/",
+      "referenceUrl": "https://mnemosyneresearch.com/findings/plainsight",
+      "does": "Catches fake lookalike letters.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "poetrykitab",
+      "name": "Poetry Kitab",
+      "maker": "@iieasybooks",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/poetrykitab/",
+      "referenceUrl": "https://poetry-kitab.ieasybooks.com/",
+      "does": "Names the meter of Arabic poetry and marks broken lines.",
+      "pattern": "variable-axis-and-orthography-engine",
+      "detectors": [
+        "fvar_custom_axes_active_shaping",
+        "gsub_heavy_program",
+        "gsub_required_active_shaping",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "pokerface",
+      "name": "Pokerface",
+      "maker": "@taylor_",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/pokerface/",
+      "referenceUrl": "https://taylor.fyi/fonts/",
+      "does": "Tells you what poker hand you have.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "promptlint",
+      "name": "Prompt Lint",
+      "maker": "@KarstenPalmer",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/promptlint/",
+      "referenceUrl": "https://kbdevs.github.io/font-exploration/#PromptLint",
+      "does": "Flags vague and incomplete AI prompts.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "readout",
+      "name": "Readout",
+      "maker": "Tom Creighton",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/readout/",
+      "referenceUrl": "https://tomcreighton.github.io/readout",
+      "does": "Turns percentages and fractions into gauges.",
+      "pattern": "chart-and-diagram-renderer",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_smartfont_state_machine",
+        "gsub_feature_variations_active_shaping",
+        "gsub_heavy_program",
+        "gpos_heavy_program"
+      ]
+    },
+    {
+      "id": "sansanglais",
+      "name": "Sans Anglais",
+      "maker": "@yoavkp",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/sansanglais/",
+      "referenceUrl": "https://sans-anglais.vercel.app",
+      "repositoryUrl": "https://github.com/yoavkap/sans-anglais",
+      "does": "Translates English to French.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "sansclaus",
+      "name": "Sans Claus",
+      "maker": "General Translation",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/sansclaus/",
+      "referenceUrl": "https://workshop.generaltranslation.dev/sans-claus",
+      "does": "Won’t let you doubt Santa.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "sansspam",
+      "name": "Sans Spam",
+      "maker": "@danilowoz",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/sansspam/",
+      "referenceUrl": "https://danilowoz.com/sans-spam",
+      "does": "Underlines words that sound like spam.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "shapernet",
+      "name": "ShaperNet",
+      "maker": "@superalesha",
+      "license": "MIT with non-standard usage restriction notice (see https://taylor.fyi/smartfonts/licenses/)",
+      "collectionUrl": "https://taylor.fyi/smartfonts/shapernet/",
+      "referenceUrl": "https://github.com/alesha-pro/weird-silicon",
+      "does": "Reads a movie review and decides if you liked it.",
+      "pattern": "embedded-model-and-autocomplete",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio",
+        "colr_active_shaping_unmapped_glyphs"
+      ]
+    },
+    {
+      "id": "shellmono",
+      "name": "Shell Mono",
+      "maker": "@KarstenPalmer",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/shellmono/",
+      "referenceUrl": "https://kbdevs.github.io/font-exploration/#ShellMono",
+      "does": "Turns dangerous terminal commands red.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "shellvetica",
+      "name": "Shellvetica",
+      "maker": "@itseieio",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/shellvetica/",
+      "referenceUrl": "https://eieio.games/shellvetica",
+      "does": "A computer terminal. It answers your commands.",
+      "pattern": "code-interpreter-and-shell",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_multiple_subst_expansion",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "silentletters",
+      "name": "Silent Letters",
+      "maker": "@jiiwonlee",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/silentletters/",
+      "referenceUrl": "https://studio.jiiwon.com/silent-letters/",
+      "does": "Fades the letters you don’t say.",
+      "pattern": "variable-axis-and-orthography-engine",
+      "detectors": [
+        "fvar_custom_axes_active_shaping",
+        "gsub_heavy_program",
+        "gsub_required_active_shaping",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "slopsans",
+      "name": "Slop Sans",
+      "maker": "@michael_chomsky",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/slopsans/",
+      "referenceUrl": "https://slopsans.context.dev",
+      "repositoryUrl": "https://github.com/context-dot-dev/slopsans",
+      "does": "Underlines phrases that sound like AI.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "sparks",
+      "name": "Sparks",
+      "maker": "After the Flood",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/sparks/",
+      "referenceUrl": "https://github.com/aftertheflood/sparks",
+      "does": "Tiny bar charts inside a sentence. From 2017, before the rest.",
+      "pattern": "chart-and-diagram-renderer",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_smartfont_state_machine",
+        "gsub_feature_variations_active_shaping",
+        "gsub_heavy_program",
+        "gpos_heavy_program"
+      ]
+    },
+    {
+      "id": "stet",
+      "name": "Stet",
+      "maker": "Every",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/stet/",
+      "referenceUrl": "https://github.com/EveryInc/stet",
+      "does": "Marks up your writing like an editor.",
+      "pattern": "inline-linter-and-editorial-markup",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_wide_context_rule",
+        "gsub_long_word_ligature",
+        "gsub_heavy_program",
+        "gpos_required_active_positioning"
+      ]
+    },
+    {
+      "id": "tashkeelkitab",
+      "name": "Tashkeel Kitab",
+      "maker": "@iieasybooks",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/tashkeelkitab/",
+      "referenceUrl": "https://tashkeel-kitab.ieasybooks.com/",
+      "repositoryUrl": "https://github.com/ieasybooks/tashkeel-kitab",
+      "does": "Adds the vowel marks to Arabic.",
+      "pattern": "variable-axis-and-orthography-engine",
+      "detectors": [
+        "fvar_custom_axes_active_shaping",
+        "gsub_heavy_program",
+        "gsub_required_active_shaping",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "tersirat",
+      "name": "Tersirat",
+      "maker": "Rayhan S",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/tersirat/",
+      "referenceUrl": "https://rayhandestian.github.io/tersirat/",
+      "does": "Writes the date above a timestamp.",
+      "pattern": "calculator-and-converter",
+      "detectors": [
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "high_unmapped_glyph_ratio"
+      ]
+    },
+    {
+      "id": "thousandtype",
+      "name": "ThousandType",
+      "maker": "Paul Irish",
+      "license": "Upstream repository license",
+      "collectionUrl": null,
+      "referenceUrl": "https://github.com/paulirish/ThousandType",
+      "does": "Experimental OpenType glyph-expansion and high-volume GSUB substitution showcase.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "tictac",
+      "name": "Tictac",
+      "maker": "@taylor_",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/tictac/",
+      "referenceUrl": "https://taylor.fyi/fonts/",
+      "does": "Plays tic-tac-toe. You can’t beat it.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    },
+    {
+      "id": "tokenizermono",
+      "name": "Tokenizer Mono",
+      "maker": "George Mandis",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/tokenizermono/",
+      "referenceUrl": "https://george.mand.is/2026/11/the-tokenizer-font",
+      "does": "Shows how GPT-4 chops up your words.",
+      "pattern": "embedded-model-and-autocomplete",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio",
+        "colr_active_shaping_unmapped_glyphs"
+      ]
+    },
+    {
+      "id": "touchgrassmono",
+      "name": "Touch Grass Mono",
+      "maker": "@TheClayMethod",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/touchgrassmono/",
+      "referenceUrl": "https://claytonkim.com/touch-grass-mono",
+      "does": "Grows a meadow over tech talk.",
+      "pattern": "word-swap-and-translation",
+      "detectors": [
+        "gsub_word_swap_pipeline",
+        "gsub_long_word_ligature",
+        "gsub_wide_context_rule",
+        "gsub_multiple_subst_expansion",
+        "gsub_heavy_program"
+      ]
+    },
+    {
+      "id": "undeniableroman",
+      "name": "Undeniable Roman",
+      "maker": "Wilfred Springer",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/undeniableroman/",
+      "referenceUrl": "https://undeniable-roman.eastpole.nl/",
+      "does": "Blacks out every word but one.",
+      "pattern": "secret-and-pii-redaction",
+      "detectors": [
+        "gsub_wide_context_rule",
+        "gsub_required_active_shaping",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "unofficial-jetbrains-mono-highlight",
+      "name": "Unofficial JetBrains Mono Highlight",
+      "maker": "Community port",
+      "license": "SIL Open Font License",
+      "collectionUrl": null,
+      "referenceUrl": "https://unofficial-jetbrains-mono-highlight.vercel.app/",
+      "does": "Language-agnostic code syntax highlighting port on JetBrains Mono using GSUB contextual lexing and COLR/CPAL.",
+      "pattern": "color-syntax-and-swatch",
+      "detectors": [
+        "colr_active_shaping_unmapped_glyphs",
+        "gsub_wide_context_rule",
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine"
+      ]
+    },
+    {
+      "id": "veritassans",
+      "name": "Veritas Sans",
+      "maker": "@mpopv",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/veritassans/",
+      "referenceUrl": "https://veritassans.com",
+      "does": "Fact-checks you: green is likely true, red is likely false.",
+      "pattern": "embedded-model-and-autocomplete",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "gsub_wide_context_rule",
+        "high_unmapped_glyph_ratio",
+        "colr_active_shaping_unmapped_glyphs"
+      ]
+    },
+    {
+      "id": "wordlesans",
+      "name": "Wordle Sans",
+      "maker": "@shubgaur",
+      "license": "SIL Open Font License",
+      "collectionUrl": "https://taylor.fyi/smartfonts/wordlesans/",
+      "referenceUrl": "https://wordle-sans.vercel.app/",
+      "does": "Plays Wordle. Type five-letter words with a space between.",
+      "pattern": "game-and-board-state-machine",
+      "detectors": [
+        "gsub_heavy_program",
+        "gsub_smartfont_state_machine",
+        "high_unmapped_glyph_ratio",
+        "gsub_wide_context_rule"
+      ]
+    }
+  ]
+}

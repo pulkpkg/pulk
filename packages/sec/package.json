@@ -1,0 +1,98 @@
+{
+  "name": "@pulk/sec",
+  "version": "0.1.0",
+  "description": "Universal Pulk security plugin, presets, and supply-chain scanners",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pulkpkg/pulk.git",
+    "directory": "packages/sec"
+  },
+  "files": [
+    "dist",
+    ".claude-plugin",
+    "hooks",
+    ".mcp.json",
+    "README.md"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.cts",
+      "source": "./index.mts",
+      "default": "./dist/index.cjs"
+    },
+    "./presets": {
+      "types": "./dist/presets.d.cts",
+      "source": "./presets.mts",
+      "default": "./dist/presets.cjs"
+    },
+    "./scanners": {
+      "types": "./dist/scanners.d.cts",
+      "source": "./scanners.mts",
+      "default": "./dist/scanners.cjs"
+    },
+    "./opencode": {
+      "types": "./dist/opencode/index.d.cts",
+      "source": "./opencode/index.mts",
+      "default": "./dist/opencode/index.cjs"
+    },
+    "./pg": {
+      "types": "./dist/pg.d.cts",
+      "source": "./pg.mts",
+      "default": "./dist/pg.cjs"
+    },
+    "./purl": {
+      "types": "./dist/purl/index.d.cts",
+      "source": "./purl/index.mts",
+      "default": "./dist/purl/index.cjs"
+    },
+    "./purl/vers": {
+      "types": "./dist/purl/vers.d.cts",
+      "source": "./purl/vers.mts",
+      "default": "./dist/purl/vers.cjs"
+    },
+    "./purl/helpers": {
+      "types": "./dist/purl/helpers.d.cts",
+      "source": "./purl/helpers.mts",
+      "default": "./dist/purl/helpers.cjs"
+    },
+    "./bom": {
+      "types": "./dist/bom/index.d.cts",
+      "source": "./bom/index.mts",
+      "default": "./dist/bom/index.cjs"
+    },
+    "./bom/cli": {
+      "types": "./dist/bom/cli.d.cts",
+      "source": "./bom/cli.mts",
+      "default": "./dist/bom/cli.cjs"
+    },
+    "./bom/formats": {
+      "types": "./dist/bom/formats.d.cts",
+      "source": "./bom/formats.mts",
+      "default": "./dist/bom/formats.cjs"
+    },
+    "./bom/api/goog/deps": {
+      "types": "./dist/bom/api/goog/deps.d.cts",
+      "source": "./bom/api/goog/deps.mts",
+      "default": "./dist/bom/api/goog/deps.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "prepublishOnly": "node -e \"if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('Publish through the npm workflow')\""
+  },
+  "dependencies": {
+    "@pulk/guard": "workspace:*"
+  },
+  "engines": {
+    "bun": ">=1.4.4",
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}

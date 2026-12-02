@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "snippets": ["settings/quality"],
+  "portless": {
+    "app": "pulk",
+    "serveCommand": "node .pulk/scripts/serve/reports.mts"
+  }
+}

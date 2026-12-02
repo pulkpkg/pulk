@@ -1,0 +1,18 @@
+[package]
+name = "pulk-napi-carrier"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+pulk-carrier-pack = { path = "../pack", default-features = false }
+libloading.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+libc.workspace = true
+
+[build-dependencies]
+napi-build.workspace = true

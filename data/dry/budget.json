@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "maxExcusedSymbols": 48,
+  "maxExcusedDirectives": 24,
+  "maxExcusedLines": 192,
+  "maxUnexcusedDuplicates": 0
+}

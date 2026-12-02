@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "sources": {
+    "settings/quality": {
+      "packages/lint/settings/oxlintrc.json": "74baf830f3dbdb9fa8f61fd90f15034a99a716122e1188b5cbf4e887d57fdf97",
+      "packages/lint/settings/oxlint-plugin.generated.mjs": "22890d2aa0b96ad75c47d56873245b6961407e3f994ef8b442cf5e26a4658023",
+      "packages/fmt/settings/oxfmtrc.json": "b7e9861a019e39c03686cb434daf2b00bc6cf81da06fc501fc4c2b81ed500832"
+    }
+  },
+  "files": {
+    ".oxlintrc.json": {
+      "sha256": "74baf830f3dbdb9fa8f61fd90f15034a99a716122e1188b5cbf4e887d57fdf97"
+    },
+    ".pulk/scripts/lint/oxlint-plugin.generated.mjs": {
+      "sha256": "22890d2aa0b96ad75c47d56873245b6961407e3f994ef8b442cf5e26a4658023"
+    },
+    ".oxfmtrc.json": {
+      "sha256": "b7e9861a019e39c03686cb434daf2b00bc6cf81da06fc501fc4c2b81ed500832"
+    }
+  }
+}

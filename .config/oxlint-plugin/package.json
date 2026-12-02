@@ -1,0 +1,15 @@
+{
+  "name": "oxlint-plugin",
+  "private": true,
+  "type": "module",
+  "main": "./index.mts",
+  "exports": {
+    ".": "./index.mts"
+  },
+  "dependencies": {
+    "acorn": "catalog:",
+    "acorn-jsx": "catalog:",
+    "acorn-walk": "catalog:",
+    "regjsparser": "catalog:"
+  }
+}

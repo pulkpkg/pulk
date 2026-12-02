@@ -1,0 +1,36 @@
+[workspace]
+
+[package]
+name = "pg"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[profile.dev]
+trim-paths = "none"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = 0
+trim-paths = "object"
+
+[lints.rust]
+unsafe_code = "forbid"
+unexpected_cfgs = { level = "warn", check-cfg = ['cfg(coverage_nightly)'] }
+
+[lints.clippy]
+all = "deny"
+disallowed_methods = "deny"
+needless_collect = "deny"
+unnecessary_to_owned = "deny"
+format_push_string = "deny"
+inefficient_to_string = "deny"
+redundant_clone = "deny"
+dbg_macro = "deny"
+todo = "deny"
+unimplemented = "deny"
+await_holding_lock = "deny"

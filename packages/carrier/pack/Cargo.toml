@@ -1,0 +1,14 @@
+[package]
+name = "pulk-carrier-pack"
+version.workspace = true
+edition.workspace = true
+publish = false
+
+[features]
+default = ["encode"]
+encode = []
+
+[dependencies]
+blake3.workspace = true
+sha2.workspace = true
+zstd.workspace = true
