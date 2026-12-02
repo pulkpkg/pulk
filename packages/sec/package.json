@@ -1,0 +1,57 @@
+{
+  "name": "@pulk/sec",
+  "version": "0.1.0",
+  "description": "Pulk security presets, supply-chain scanners, and Pulk Guard helpers",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/pulkpkg/pulk.git",
+    "directory": "packages/sec"
+  },
+  "files": [
+    "dist",
+    "README.md"
+  ],
+  "type": "module",
+  "main": "./dist/index.cjs",
+  "types": "./dist/index.d.cts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.cts",
+      "source": "./index.mts",
+      "default": "./dist/index.cjs"
+    },
+    "./presets": {
+      "types": "./dist/presets.d.cts",
+      "source": "./presets.mts",
+      "default": "./dist/presets.cjs"
+    },
+    "./scanners": {
+      "types": "./dist/scanners.d.cts",
+      "source": "./scanners.mts",
+      "default": "./dist/scanners.cjs"
+    },
+    "./pg": {
+      "types": "./dist/pg.d.cts",
+      "source": "./pg.mts",
+      "default": "./dist/pg.cjs"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "scripts": {
+    "prepublishOnly": "node -e \"if (process.env.GITHUB_ACTIONS !== 'true') throw new Error('Publish through the npm workflow')\""
+  },
+  "dependencies": {
+    "@pulk/aube-security-scanner": "workspace:*",
+    "@pulk/bun-security-scanner": "workspace:*",
+    "@pulk/core-security-scanner": "workspace:*",
+    "@pulk/guard": "workspace:*"
+  },
+  "engines": {
+    "node": "^22.23.4 || ^24.22.1 || >=26.12.1"
+  }
+}

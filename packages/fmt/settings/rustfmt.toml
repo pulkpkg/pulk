@@ -1,0 +1,2 @@
+# Pulk Rust formatting defaults. Four spaces follow rustfmt conventions.
+tab_spaces = 4

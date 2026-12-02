@@ -1,0 +1,51 @@
+name: Node Security Release Bot
+
+on:
+  schedule:
+    - cron: '17 */2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: node-security-bot
+  cancel-in-progress: false
+
+jobs:
+  node-security-bot:
+    name: Check Node.js security releases and sync reminders/PR
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      issues: write
+      pull-requests: write
+    steps:
+      - name: Check PR bot credentials
+        id: pr_app_check
+        env:
+          CLIENT_ID: ${{ secrets.PULK_PR_CLIENT_ID || vars.PULK_PR_CLIENT_ID || vars.AIAH_PR_BOT_APP_ID }}
+          PRIVATE_KEY: ${{ secrets.PULK_PR_APP_PRIVATE_KEY || secrets.AIAH_PR_BOT_PRIVATE_KEY }}
+        run: '[ -n "$CLIENT_ID" ] && [ -n "$PRIVATE_KEY" ] && echo "enabled=true" >> "$GITHUB_OUTPUT" || echo "enabled=false" >> "$GITHUB_OUTPUT"'
+      - name: Mint PR bot token
+        id: pr_app
+        if: steps.pr_app_check.outputs.enabled == 'true'
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0 (2026-12-18)
+        with:
+          client-id: ${{ secrets.PULK_PR_CLIENT_ID || vars.PULK_PR_CLIENT_ID || vars.AIAH_PR_BOT_APP_ID }}
+          private-key: ${{ secrets.PULK_PR_APP_PRIVATE_KEY || secrets.AIAH_PR_BOT_PRIVATE_KEY }}
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (2026-07-16)
+        with:
+          persist-credentials: false
+          token: ${{ steps.pr_app.outputs.token || secrets.PULK_WORKFLOW_BOT_TOKEN || github.token }}
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0 (2025-12-03)
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+      - name: Run Node.js security release bot
+        env:
+          GH_TOKEN: ${{ steps.pr_app.outputs.token || secrets.PULK_WORKFLOW_BOT_TOKEN || github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: node scripts/update/node/security/bot.mts

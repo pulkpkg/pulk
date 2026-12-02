@@ -1,0 +1,99 @@
+{
+  "outputs": [
+    {
+      "output": "data/scripts-catalog.generated.json",
+      "generator": "packages/check/codify/catalog.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "data/actions-registry.generated.json",
+      "generator": "packages/check/codify/route.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/check/codify/dist/codify.generated.mjs",
+      "generator": "packages/check/codify/build-bundle.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/check/codify/dist/codify-scoped.generated.mjs",
+      "generator": "packages/check/codify/build-bundle.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/check/codify/dist/codify-hook.generated.mjs",
+      "generator": "packages/check/codify/build-bundle.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".pulk/scripts/constants/model-pricing.generated.mts",
+      "generator": ".pulk/scripts/gen/model-pricing-module.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".pulk/scripts/constants/pulk-pack-version.generated.mts",
+      "generator": ".pulk/scripts/gen/pulk-pack-version.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "template/base/universal/.pulk/scripts/constants/pulk-pack-version.generated.mts",
+      "generator": ".pulk/scripts/gen/pulk-pack-version.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/ai/catalog/hooks/pulk/shared/dispatch-manifest.generated.json",
+      "generator": ".pulk/scripts/gen/hook-dispatch.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/ai/catalog/hooks/pulk/shared/dispatch-table.excluded.generated.mts",
+      "generator": ".pulk/scripts/gen/hook-dispatch.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/ai/catalog/hooks/pulk/shared/dispatch-table.generated.mts",
+      "generator": ".pulk/scripts/gen/hook-dispatch.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/ai/catalog/hooks/pulk/shared/dispatch-table.snapshot.generated.mts",
+      "generator": ".pulk/scripts/gen/hook-dispatch.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/ai/catalog/hooks/pulk/shared/validators.generated.mts",
+      "generator": ".pulk/scripts/gen/hook-dispatch.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".pulk/scripts/lint/oxlint-plugin.generated.mjs",
+      "generator": "scripts/build/oxlint-plugin.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/lint/settings/oxlint-plugin.generated.mjs",
+      "generator": "scripts/build/oxlint-plugin.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": "packages/guard/data/npm/legacy-names.generated.json",
+      "generator": "packages/guard/scripts/update-data-npm.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".claude/hooks/pulk/dist/pulk-pack.excluded.generated.cjs",
+      "generator": ".pulk/scripts/build/hook-bundle.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".claude/hooks/pulk/dist/pulk-pack.generated.cjs",
+      "generator": ".pulk/scripts/build/hook-bundle.mts",
+      "checkArgs": ["--check"]
+    },
+    {
+      "output": ".claude/hooks/pulk/dist/pulk-pack.snapshot.generated.cjs",
+      "generator": ".pulk/scripts/build/hook-bundle.mts",
+      "checkArgs": ["--check"]
+    }
+  ]
+}

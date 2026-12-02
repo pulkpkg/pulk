@@ -1,0 +1,30 @@
+[package]
+name = "pulk-check-native"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency native Rust scanner and daemon thin client for @pulk/check"
+license = "MIT"
+repository = "https://github.com/pulkpkg/pulk"
+
+[[bin]]
+name = "pulk-scan"
+path = "src/bin/pulk-scan.rs"
+
+[[bin]]
+name = "pulk-check-ctl"
+path = "src/bin/pulk-check-ctl.rs"
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = "symbols"
+debug = 0
+trim-paths = "all"
+
+[lints.rust]
+unsafe_code = "forbid"
+
+[lints.clippy]
+all = "deny"

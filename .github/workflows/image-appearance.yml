@@ -1,0 +1,78 @@
+name: Image appearance
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '**/*.svg'
+      - '.pulk/scripts/gen/images/**'
+      - '.pulk/scripts/gen/jxl/**'
+      - '.pulk/scripts/gen/png/**'
+      - '.pulk/scripts/gen/svg/**'
+      - 'scripts/quality/image/**'
+      - 'test/.pulk/scripts/gen/images/**'
+      - 'test/.pulk/scripts/gen/jxl/**'
+      - 'test/.pulk/scripts/gen/png/**'
+      - 'test/.pulk/scripts/gen/svg/**'
+      - 'test/scripts/quality/image/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.node-version'
+      - '.github/workflows/image-appearance.yml'
+  push:
+    branches: [main]
+    paths:
+      - '**/*.svg'
+      - '.pulk/scripts/gen/images/**'
+      - '.pulk/scripts/gen/jxl/**'
+      - '.pulk/scripts/gen/png/**'
+      - '.pulk/scripts/gen/svg/**'
+      - 'scripts/quality/image/**'
+      - 'test/.pulk/scripts/gen/images/**'
+      - 'test/.pulk/scripts/gen/jxl/**'
+      - 'test/.pulk/scripts/gen/png/**'
+      - 'test/.pulk/scripts/gen/svg/**'
+      - 'test/scripts/quality/image/**'
+      - 'package.json'
+      - 'pnpm-lock.yaml'
+      - '.node-version'
+      - '.github/workflows/image-appearance.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: image-appearance-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  image-appearance:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (2026-07-16)
+
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0 (2025-12-03)
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Install npm and pnpm
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --global --prefix "$RUNNER_TEMP/npm" npm@12.2.3 pnpm@12.30.1
+          echo "$RUNNER_TEMP/npm/bin" >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Compare optimized image appearance
+        run: pnpm run test:image-appearance
+
+      - name: Check raster image optimization
+        run: pnpm run lint:images
+      - name: Check SVG optimization
+        run: pnpm run lint:svgs

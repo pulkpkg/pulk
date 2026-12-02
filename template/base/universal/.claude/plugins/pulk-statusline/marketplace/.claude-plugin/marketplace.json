@@ -1,0 +1,13 @@
+{
+  "name": "socket-pulk-local",
+  "description": "Pulk pulk statusline for Claude Code.",
+  "owner": {
+    "name": "Pulk pulk"
+  },
+  "plugins": [
+    {
+      "name": "pulk-statusline",
+      "source": "./plugin"
+    }
+  ]
+}

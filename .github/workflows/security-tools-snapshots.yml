@@ -1,0 +1,278 @@
+name: Security tools snapshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish built scanner snapshots to GHCR
+        type: boolean
+        required: false
+        default: false
+  push:
+    branches: [main]
+    paths:
+      - '.pulk/scripts/setup/security/external-tools.json'
+      - '.pulk/scripts/setup/security/snapshots.json'
+      - '.pulk/scripts/setup/security/skillspector/**'
+      - '.pulk/scripts/setup/security/jactionlint/**'
+      - '.github/workflows/security-tools-snapshots.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: security-tools-snapshots-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  zizmor:
+    name: Zizmor snapshot (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - platform: darwin-arm64
+            runner: macos-15
+            rust_target: aarch64-apple-darwin
+            ext: ''
+            archive: zizmor-darwin-arm64.tar.gz
+            oras_asset: oras_1.3.0_darwin_arm64.tar.gz
+            oras_sha: e10c6552c02d5a7c7eaf7170d3b6f7f094b675a98a1e0edf4d4478a909447245
+            secondary_platform: darwin-x64
+            secondary_rust_target: x86_64-apple-darwin
+            secondary_archive: zizmor-darwin-x64.tar.gz
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-gnu
+            ext: ''
+            archive: zizmor-linux-arm64.tar.gz
+            oras_asset: oras_1.3.0_linux_arm64.tar.gz
+            oras_sha: 7649738b48fde10542bcc8b0e9b460ba83936c75fb5be01ee6d4443764a14352
+            secondary_platform: ''
+            secondary_rust_target: ''
+            secondary_archive: ''
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            rust_target: x86_64-unknown-linux-gnu
+            ext: ''
+            archive: zizmor-linux-x64.tar.gz
+            oras_asset: oras_1.3.0_linux_amd64.tar.gz
+            oras_sha: 6cdc692f929100feb08aa8de584d02f7bcc30ec7d88bc2adc2054d782db57c64
+            secondary_platform: ''
+            secondary_rust_target: ''
+            secondary_archive: ''
+          - platform: win32-x64
+            runner: windows-2025
+            rust_target: x86_64-pc-windows-msvc
+            ext: '.exe'
+            archive: zizmor-win32-x64.zip
+            oras_asset: oras_1.3.0_windows_amd64.zip
+            oras_sha: b050e93aa0dc7a79a61fa8e4074dfa302c41d4af01b634fe393c5dd687536aee
+            secondary_platform: ''
+            secondary_rust_target: ''
+            secondary_archive: ''
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (2026-07-16)
+
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0 (2025-12-03)
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Check if zizmor snapshot is active
+        id: active
+        run: node scripts/ci/security-snapshots.mts zizmor-active
+
+      - name: Build and package zizmor snapshot
+        if: steps.active.outputs.enabled == 'true'
+        env:
+          COMMIT: ${{ steps.active.outputs.commit }}
+          RUST_TARGET: ${{ matrix.rust_target }}
+          EXT: ${{ matrix.ext }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: node scripts/ci/security-snapshots.mts zizmor-build
+
+      - name: Build and package secondary zizmor snapshot
+        if: steps.active.outputs.enabled == 'true' && matrix.secondary_rust_target != ''
+        env:
+          COMMIT: ${{ steps.active.outputs.commit }}
+          RUST_TARGET: ${{ matrix.secondary_rust_target }}
+          EXT: ${{ matrix.ext }}
+          ARCHIVE: ${{ matrix.secondary_archive }}
+        run: node scripts/ci/security-snapshots.mts zizmor-build
+
+      - name: Publish zizmor snapshot to GHCR
+        if: steps.active.outputs.enabled == 'true' && github.repository == 'pulkpkg/pulk' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          PLATFORM: ${{ matrix.platform }}
+          ARCHIVE: ${{ matrix.archive }}
+          ORAS_ASSET: ${{ matrix.oras_asset }}
+          ORAS_SHA: ${{ matrix.oras_sha }}
+          REPOSITORY: ghcr.io/pulkpkg/pulk/security-tools
+        run: node scripts/ci/security-snapshots.mts publish-archive --tool zizmor
+
+      - name: Publish secondary zizmor snapshot to GHCR
+        if: steps.active.outputs.enabled == 'true' && github.repository == 'pulkpkg/pulk' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true)) && matrix.secondary_platform != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          PLATFORM: ${{ matrix.secondary_platform }}
+          ARCHIVE: ${{ matrix.secondary_archive }}
+          ORAS_ASSET: ${{ matrix.oras_asset }}
+          ORAS_SHA: ${{ matrix.oras_sha }}
+          REPOSITORY: ghcr.io/pulkpkg/pulk/security-tools
+        run: node scripts/ci/security-snapshots.mts publish-archive --tool zizmor
+
+  jactionlint:
+    name: jactionlint wheel snapshots
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (2026-07-16)
+
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0 (2025-12-03)
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Publish jactionlint wheels to GHCR
+        if: github.repository == 'pulkpkg/pulk' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          REPOSITORY: ghcr.io/pulkpkg/pulk/security-tools
+        run: node scripts/ci/security-snapshots.mts jactionlint-publish
+
+  agentshield:
+    name: AgentShield snapshot
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (2026-07-16)
+
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0 (2025-12-03)
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Package and publish AgentShield snapshot
+        if: github.repository == 'pulkpkg/pulk' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          REPOSITORY: ghcr.io/pulkpkg/pulk/security-tools
+        run: node scripts/ci/security-snapshots.mts agentshield-publish
+
+  skillspector:
+    name: SkillSpector snapshot (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - platform: darwin-arm64
+            runner: macos-15
+            archive: skillspector-darwin-arm64.tar.gz
+            oras_asset: oras_1.3.0_darwin_arm64.tar.gz
+            oras_sha: e10c6552c02d5a7c7eaf7170d3b6f7f094b675a98a1e0edf4d4478a909447245
+          - platform: darwin-x64
+            runner: macos-15-intel
+            archive: skillspector-darwin-x64.tar.gz
+            oras_asset: oras_1.3.0_darwin_amd64.tar.gz
+            oras_sha: 82c33f7da8430ea7fa7e7bdf7721be0a0d0481e5ccb2472ea438490d5e8641a9
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            archive: skillspector-linux-arm64.tar.gz
+            oras_asset: oras_1.3.0_linux_arm64.tar.gz
+            oras_sha: 7649738b48fde10542bcc8b0e9b460ba83936c75fb5be01ee6d4443764a14352
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            archive: skillspector-linux-x64.tar.gz
+            oras_asset: oras_1.3.0_linux_amd64.tar.gz
+            oras_sha: 6cdc692f929100feb08aa8de584d02f7bcc30ec7d88bc2adc2054d782db57c64
+          - platform: win32-x64
+            runner: windows-2025
+            archive: skillspector-win32-x64.tar.gz
+            oras_asset: oras_1.3.0_windows_amd64.zip
+            oras_sha: b050e93aa0dc7a79a61fa8e4074dfa302c41d4af01b634fe393c5dd687536aee
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (2026-07-16)
+
+      - name: Set up Node.js
+        if: matrix.platform != 'darwin-x64'
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0 (2025-12-03)
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Set up Node.js (darwin-x64)
+        if: matrix.platform == 'darwin-x64'
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0 (2025-12-03)
+        with:
+          node-version: '26'
+          package-manager-cache: false
+
+      - name: Sync locked SkillSpector, apply backport, and package
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          ARCHIVE: ${{ matrix.archive }}
+        run: node scripts/ci/security-snapshots.mts skillspector-build
+
+      - name: Publish SkillSpector snapshot to GHCR
+        if: github.repository == 'pulkpkg/pulk' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          PLATFORM: ${{ matrix.platform }}
+          ARCHIVE: ${{ matrix.archive }}
+          ORAS_ASSET: ${{ matrix.oras_asset }}
+          ORAS_SHA: ${{ matrix.oras_sha }}
+          REPOSITORY: ghcr.io/pulkpkg/pulk/security-tools
+        run: node scripts/ci/security-snapshots.mts publish-archive --tool skillspector
+
+  verify-public:
+    name: Verify anonymous GHCR pull
+    needs: [zizmor, jactionlint, agentshield, skillspector]
+    if: github.repository == 'pulkpkg/pulk' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (2026-07-16)
+
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0 (2025-12-03)
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Probe anonymous pull
+        env:
+          REPOSITORY: ghcr.io/pulkpkg/pulk/security-tools
+        run: node scripts/ci/security-snapshots.mts verify-public

@@ -1,0 +1,14 @@
+name: Pulk checks
+description: Run a repository-owned Node check without installing packages
+inputs:
+  script:
+    description: Repository-relative Node script path
+    required: true
+runs:
+  using: composite
+  steps:
+    - name: Run checks
+      shell: bash
+      env:
+        PULK_CHECK_SCRIPT: ${{ inputs.script }}
+      run: node -- "$PULK_CHECK_SCRIPT"

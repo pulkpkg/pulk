@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "allowlist": [
+    {
+      "path": "assets/fonts/pulk-mono-masked/PulkMonoMasked[wght].ttf",
+      "sha256": "dd892f371761449a471e46c6c4b356579218e0c666bd523a489aac2fcb5e8caf",
+      "reason": "Intentional SIL OFL monospace font using GSUB ccmp LookupType 6/7 to visually mask API keys in documentation screenshots."
+    },
+    {
+      "path": "assets/fonts/pulk-mono-masked/PulkMonoMasked-Italic[wght].ttf",
+      "sha256": "e3827e03eb765496fd42ceeb8e3962c1331afa9bd72c28715a63b6a3daea8b1a",
+      "reason": "Intentional SIL OFL italic monospace font using GSUB ccmp LookupType 6/7 to visually mask API keys in documentation screenshots."
+    }
+  ]
+}

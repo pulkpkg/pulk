@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Check, lint, and test
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (2026-07-16)
+        with:
+          persist-credentials: false
+
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0 (2025-12-03)
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Install npm and pnpm
+        working-directory: ${{ runner.temp }}
+        run: |
+          npm install --global --prefix "$RUNNER_TEMP/npm" npm@12.2.3 pnpm@12.30.1
+          echo "$RUNNER_TEMP/npm/bin" >> "$GITHUB_PATH"
+
+      - name: Install mise
+        run: |
+          node .pulk/scripts/setup/lib/install-mise.mts
+          dirname "$HOME"/.pulk/_pulk/rack/mise/*/mise/bin/mise >> "$GITHUB_PATH"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile --ignore-scripts
+
+      - name: Build packages and distribution
+        run: pnpm run build
+
+      - name: Run codify checks
+        run: pnpm run check:codify
+
+      - name: Run V8 bundle runtime IC proof
+        run: pnpm run check:v8-proof
+
+      - name: Run lint
+        run: pnpm run lint
+
+      - name: Run Node test suite
+        run: pnpm test
+
+      - name: Run Vitest catalog suite
+        run: pnpm run test:vitest:catalog
+
+      - name: Run coverage gate
+        run: pnpm run cover:gate

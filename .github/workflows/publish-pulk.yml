@@ -1,0 +1,373 @@
+name: Publish Pulk
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: Pack, verify, and run pnpm publish with --dry-run (safe default)
+        type: boolean
+        required: false
+        default: true
+      dist_tag:
+        description: npm dist-tag to publish under (e.g. latest, next, alpha)
+        type: string
+        required: false
+        default: latest
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pulk-${{ github.ref }}-${{ inputs.dry_run }}
+  cancel-in-progress: false
+
+jobs:
+  build-native:
+    name: Build native (${{ matrix.platform }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - platform: darwin-arm64
+            runner: macos-15
+            rust_target: aarch64-apple-darwin
+            ext: ''
+            secondary_platform: darwin-x64
+            secondary_rust_target: x86_64-apple-darwin
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-gnu
+            ext: ''
+            secondary_platform: linux-arm64-musl
+            secondary_rust_target: aarch64-unknown-linux-musl
+            musl: true
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            rust_target: x86_64-unknown-linux-gnu
+            ext: ''
+            secondary_platform: linux-x64-musl
+            secondary_rust_target: x86_64-unknown-linux-musl
+            musl: true
+          - platform: win32-arm64
+            runner: windows-11-arm
+            rust_target: aarch64-pc-windows-msvc
+            ext: '.exe'
+            secondary_platform: ''
+            secondary_rust_target: ''
+          - platform: win32-x64
+            runner: windows-2025
+            rust_target: x86_64-pc-windows-msvc
+            ext: '.exe'
+            secondary_platform: ''
+            secondary_rust_target: ''
+
+    steps:
+      - name: Check out source
+        shell: bash
+        env:
+          CHECKOUT_REF: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        # code-is-law: allow-run
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "$REPOSITORY_URL"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')
+          fetch_status=0
+          for attempt in 1 2 3 4; do
+            if git -c "http.extraHeader=AUTHORIZATION: basic $auth" fetch --tags origin "+refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH" "$CHECKOUT_REF"; then
+              fetch_status=0
+              break
+            else
+              fetch_status=$?
+            fi
+            if [[ "$attempt" -lt 4 ]]; then
+              delay=$((attempt * 5))
+              echo "::warning::git fetch failed (attempt $attempt/4, exit $fetch_status); retrying in ${delay}s..." >&2
+              sleep "$delay"
+            fi
+          done
+          if [[ "$fetch_status" -ne 0 ]]; then
+            echo "::error::git fetch failed after 4 attempts (exit $fetch_status)." >&2
+            exit "$fetch_status"
+          fi
+          git checkout --quiet --detach "$CHECKOUT_REF"
+
+      - name: Tune Linux ephemeral runner I/O and git checkout
+        if: runner.os == 'Linux' && runner.environment == 'github-hosted'
+        shell: bash
+        run: |
+          if findmnt -no OPTIONS / | tr ',' '\n' | grep -qx discard; then sudo mount -o remount,nodiscard / || true; fi
+          sudo sysctl -w vm.dirty_background_ratio=50 vm.dirty_ratio=80 vm.dirty_expire_centisecs=60000 vm.dirty_writeback_centisecs=60000 >/dev/null || true
+          sudo git config --system checkout.workers 0 || true
+
+      - name: Install Rust target
+        env:
+          RUST_TARGET: ${{ matrix.rust_target }}
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal --target "$RUST_TARGET"
+          rustup default 1.101.0
+        shell: bash
+
+      - name: Install secondary Rust target
+        if: matrix.secondary_rust_target != ''
+        env:
+          RUST_TARGET: ${{ matrix.secondary_rust_target }}
+        run: rustup target add "$RUST_TARGET"
+        shell: bash
+
+      - name: Install musl linker
+        if: matrix.musl == true
+        run: sudo apt-get update && sudo apt-get install --yes musl-tools
+        shell: bash
+
+      - name: Build @pulk/guard and @pulk/check-native release binaries
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          RUST_TARGET: ${{ matrix.rust_target }}
+        run: |
+          set -euo pipefail
+          cargo build --manifest-path packages/guard/Cargo.toml --locked --release --target "$RUST_TARGET"
+          cargo build --manifest-path packages/check/native/Cargo.toml --release --target "$RUST_TARGET"
+        shell: bash
+
+      - name: Build secondary @pulk/guard and @pulk/check-native release binaries
+        if: matrix.secondary_rust_target != ''
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          RUST_TARGET: ${{ matrix.secondary_rust_target }}
+        run: |
+          set -euo pipefail
+          cargo build --manifest-path packages/guard/Cargo.toml --locked --release --target "$RUST_TARGET"
+          cargo build --manifest-path packages/check/native/Cargo.toml --release --target "$RUST_TARGET"
+        shell: bash
+
+      - name: Collect platform binaries
+        env:
+          EXT: ${{ matrix.ext }}
+          PLATFORM: ${{ matrix.platform }}
+          RUST_TARGET: ${{ matrix.rust_target }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/native-artifacts/$PLATFORM"
+          cp "packages/guard/target/$RUST_TARGET/release/pulk-guard$EXT" "$RUNNER_TEMP/native-artifacts/$PLATFORM/"
+          cp "packages/check/native/target/$RUST_TARGET/release/pulk-scan$EXT" "packages/check/native/target/$RUST_TARGET/release/pulk-check-ctl$EXT" "$RUNNER_TEMP/native-artifacts/$PLATFORM/"
+
+      - name: Collect secondary platform binaries
+        if: matrix.secondary_platform != ''
+        env:
+          EXT: ${{ matrix.ext }}
+          PLATFORM: ${{ matrix.secondary_platform }}
+          RUST_TARGET: ${{ matrix.secondary_rust_target }}
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/native-artifacts/$PLATFORM"
+          cp "packages/guard/target/$RUST_TARGET/release/pulk-guard$EXT" "$RUNNER_TEMP/native-artifacts/$PLATFORM/"
+          cp "packages/check/native/target/$RUST_TARGET/release/pulk-scan$EXT" "packages/check/native/target/$RUST_TARGET/release/pulk-check-ctl$EXT" "$RUNNER_TEMP/native-artifacts/$PLATFORM/"
+
+      - name: Upload platform binaries
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0 (2025-10-24)
+        with:
+          name: pulk-native-${{ matrix.platform }}
+          path: ${{ runner.temp }}/native-artifacts/${{ matrix.platform }}
+          if-no-files-found: error
+          retention-days: 1
+
+      - name: Upload secondary platform binaries
+        if: matrix.secondary_platform != ''
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0 (2025-10-24)
+        with:
+          name: pulk-native-${{ matrix.secondary_platform }}
+          path: ${{ runner.temp }}/native-artifacts/${{ matrix.secondary_platform }}
+          if-no-files-found: error
+          retention-days: 1
+
+  publish-native-npm:
+    name: Phase 1 — Stage @pulk/guard-* and @pulk/check-native-* leaves
+    needs: [build-native]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: publish-npm
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out source
+        shell: bash
+        env:
+          CHECKOUT_REF: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        # code-is-law: allow-run
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "$REPOSITORY_URL"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')
+          fetch_status=0
+          for attempt in 1 2 3 4; do
+            if git -c "http.extraHeader=AUTHORIZATION: basic $auth" fetch --tags origin "+refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH" "$CHECKOUT_REF"; then
+              fetch_status=0
+              break
+            else
+              fetch_status=$?
+            fi
+            if [[ "$attempt" -lt 4 ]]; then
+              delay=$((attempt * 5))
+              echo "::warning::git fetch failed (attempt $attempt/4, exit $fetch_status); retrying in ${delay}s..." >&2
+              sleep "$delay"
+            fi
+          done
+          if [[ "$fetch_status" -ne 0 ]]; then
+            echo "::error::git fetch failed after 4 attempts (exit $fetch_status)." >&2
+            exit "$fetch_status"
+          fi
+          git checkout --quiet --detach "$CHECKOUT_REF"
+
+      - name: Install release toolchain
+        shell: bash
+        run: bash scripts/setup/release-tools.sh
+
+      - name: Enforce trusted-publishing posture
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          node scripts/ci/publish-pulk.mts enforce-oidc --run-attempt "$RUN_ATTEMPT"
+        shell: bash
+
+      - name: Download all platform binaries
+        uses: actions/download-artifact@634f93cb2916e3fdff6788551b99b062d0335ce0 # v5.0.0 (2025-08-05)
+        with:
+          pattern: pulk-native-*
+          path: .cache/pulk/native-artifacts
+          merge-multiple: false
+
+      - name: Normalize downloaded artifact directory names
+        run: node scripts/ci/publish-pulk.mts normalize-artifacts
+        shell: bash
+
+      - name: Stage 16 npm optionalDependency packages
+        run: node scripts/publish/native-packages.mts --input=.cache/pulk/native-artifacts --out=.cache/pulk/npm-native-packages --require-all
+        shell: bash
+
+      - name: Pack, verify, and stage leaf platform packages
+        env:
+          DIST_TAG: ${{ inputs.dist_tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/publish/publish.mts --phase=native --native-dir=.cache/pulk/npm-native-packages
+        shell: bash
+
+  publish-workspace:
+    name: Phases 2-3 — Stage @pulk/* workspace packages and @pulk/cli
+    needs: [publish-native-npm]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: publish-npm
+    outputs:
+      version: ${{ steps.pkg-version.outputs.version }}
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - name: Check out source
+        shell: bash
+        env:
+          CHECKOUT_REF: ${{ github.sha }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REPOSITORY_URL: ${{ github.server_url }}/${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        # code-is-law: allow-run
+        run: |
+          set -euo pipefail
+          git init -q
+          git remote add origin "$REPOSITORY_URL"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\r\n')
+          fetch_status=0
+          for attempt in 1 2 3 4; do
+            if git -c "http.extraHeader=AUTHORIZATION: basic $auth" fetch --tags origin "+refs/heads/$DEFAULT_BRANCH:refs/remotes/origin/$DEFAULT_BRANCH" "$CHECKOUT_REF"; then
+              fetch_status=0
+              break
+            else
+              fetch_status=$?
+            fi
+            if [[ "$attempt" -lt 4 ]]; then
+              delay=$((attempt * 5))
+              echo "::warning::git fetch failed (attempt $attempt/4, exit $fetch_status); retrying in ${delay}s..." >&2
+              sleep "$delay"
+            fi
+          done
+          if [[ "$fetch_status" -ne 0 ]]; then
+            echo "::error::git fetch failed after 4 attempts (exit $fetch_status)." >&2
+            exit "$fetch_status"
+          fi
+          git checkout --quiet --detach "$CHECKOUT_REF"
+
+      - name: Install release toolchain
+        shell: bash
+        run: bash scripts/setup/release-tools.sh
+
+      - name: Enforce trusted-publishing posture
+        env:
+          DRY_RUN: ${{ inputs.dry_run }}
+          REPO: ${{ github.repository }}
+          REF: ${{ github.ref }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          node scripts/ci/publish-pulk.mts enforce-oidc --run-attempt "$RUN_ATTEMPT"
+        shell: bash
+
+      - name: Install workspace dependencies
+        run: pnpm install --frozen-lockfile
+        shell: bash
+
+      - name: Print 3-phase publish plan
+        run: node scripts/publish/native-packages.mts --plan
+        shell: bash
+
+      - name: Build distribution and workspace packages
+        run: pnpm run build
+        shell: bash
+
+      - name: Inject exact-version native optionalDependencies into @pulk/guard and @pulk/check
+        run: node scripts/publish/native-packages.mts --inject-optional-deps
+        shell: bash
+
+      - name: Record release version
+        id: pkg-version
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+        shell: bash
+
+      - name: Pack, verify, and stage workspace packages and @pulk/cli
+        env:
+          DIST_TAG: ${{ inputs.dist_tag }}
+          DRY_RUN: ${{ inputs.dry_run }}
+        run: node scripts/publish/publish.mts --phase=workspace
+        shell: bash
+
+  tag-release:
+    name: Tag release commit
+    needs: [publish-workspace]
+    if: ${{ !inputs.dry_run }}
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - name: Create or verify release tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.publish-workspace.outputs.version }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if existing=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/v$VERSION" --jq '.object.sha' 2>/dev/null); then [[ "$existing" == "$GITHUB_SHA" ]] || { echo "::error::Tag v$VERSION points to $existing, expected $GITHUB_SHA." >&2; exit 1; }
+          else gh api --method POST "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/v$VERSION" -f "sha=$GITHUB_SHA" >/dev/null; fi

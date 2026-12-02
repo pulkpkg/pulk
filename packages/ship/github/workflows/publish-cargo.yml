@@ -1,0 +1,44 @@
+name: Publish Cargo
+
+on:
+  workflow_dispatch:
+    inputs:
+      crate:
+        description: Optional crate name filter
+        required: false
+        type: string
+      dry_run:
+        description: Dry run without publishing
+        required: false
+        default: 'false'
+        type: string
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    name: Publish Cargo crates
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - uses: dtolnay/rust-toolchain@2c7215f132e9ebf062739d9130488b56d53c060c # master
+        with:
+          toolchain: stable
+
+      - name: Set up Node.js
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v4.4.0
+        with:
+          node-version: 24
+
+      - name: Publish crates
+        shell: bash
+        env:
+          INPUT_CRATE: ${{ github.event.inputs.crate }}
+          INPUT_DRY_RUN: ${{ github.event.inputs.dry_run }}
+        run: node .pulk/scripts/publish/cargo-step.mts

@@ -1,0 +1,1166 @@
+{
+  "PostToolUse": [
+    {
+      "matcher": "",
+      "hooks": [
+        "pulk/anti-prose-guard/index.mts",
+        "pulk/auto-land-on-edit/index.mts",
+        "pulk/codify-footgun-nudge/index.mts",
+        "pulk/long-running-task-nudge/index.mts",
+        {
+          "path": "pulk/no-pulk-pr-link-guard/index.mts",
+          "triggers": [
+            "pull/new"
+          ]
+        },
+        "pulk/uncommitted-sweep-nudge/index.mts",
+        "pulk/worktree-sweep/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash",
+      "hooks": [
+        "pulk/active-edits-bash-recorder/index.mts",
+        "pulk/dirty-lockfile-nudge/index.mts",
+        "pulk/enterprise-push-nudge/index.mts",
+        "pulk/land-as-you-go-nudge/index.mts",
+        {
+          "path": "pulk/pnpm-filter-zero-match-nudge/index.mts",
+          "triggers": [
+            "--filter"
+          ]
+        },
+        {
+          "path": "pulk/post-push-ci-monitor-nudge/index.mts",
+          "triggers": [
+            "push"
+          ]
+        },
+        {
+          "path": "pulk/pr-merge-conflict-guard/index.mts",
+          "triggers": [
+            "gh pr view",
+            "gh pr diff",
+            "gh pr checkout"
+          ]
+        },
+        "pulk/repeat-action-needs-a-script-nudge/index.mts",
+        "pulk/resource-lease-recorder/index.mts",
+        "pulk/rust-target-sweep-nudge/index.mts",
+        "pulk/stale-node-modules-nudge/index.mts",
+        "pulk/worktree-remove-relink-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|MultiEdit|Write",
+      "hooks": [
+        {
+          "path": "pulk/code-as-law-nudge/index.mts",
+          "triggers": [
+            "aware",
+            "smarter",
+            "teach",
+            "understand"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Bash|WebFetch|WebSearch",
+      "hooks": [
+        {
+          "path": "pulk/untrusted-content-directive-nudge/index.mts",
+          "triggers": [
+            "WebFetch",
+            "WebSearch",
+            "curl",
+            "gh",
+            "wget"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Edit|MultiEdit|Write",
+      "hooks": [
+        "pulk/dep-derived-source-nudge/index.mts",
+        "pulk/generic-export-name-nudge/index.mts",
+        "pulk/memory-codify-nudge/index.mts",
+        "pulk/prefer-join-helpers-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|NotebookEdit|Write",
+      "hooks": [
+        "pulk/active-edits-ledger/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write",
+      "hooks": [
+        "pulk/jactionlint-on-workflow-edit/index.mts",
+        "pulk/oxlint-plugin-load-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write|MultiEdit",
+      "hooks": [
+        "pulk/prose-code-format-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Write",
+      "hooks": [
+        "pulk/clipboard-snippet-nudge/index.mts"
+      ]
+    }
+  ],
+  "PreToolUse": [
+    {
+      "matcher": "",
+      "hooks": [
+        "pulk/anti-prose-guard/index.mts",
+        "pulk/no-vault-read-guard/index.mts",
+        "pulk/notion-backup-nudge/index.mts",
+        "pulk/notion-replace-content-guard/index.mts",
+        "pulk/read-orientation-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Agent|Edit|MultiEdit|SendMessage|Task|Write",
+      "hooks": [
+        "pulk/authorization-phrase-emission-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Agent|Task|Workflow|Bash",
+      "hooks": [
+        "pulk/model-spawn-policy-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "AskUserQuestion",
+      "hooks": [
+        "pulk/ask-suppression-nudge/index.mts",
+        "pulk/instruction-precedence-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "AskUserQuestion|Bash|Edit|MultiEdit|NotebookEdit|Task|Workflow|Write",
+      "hooks": [
+        "pulk/agent-session-budget-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash",
+      "hooks": [
+        "pulk/attribution-rewrite-nudge/index.mts",
+        "pulk/avoid-cd-nudge/index.mts",
+        "pulk/bash-file-write-guard/index.mts",
+        "pulk/bash-timeout-nudge/index.mts",
+        "pulk/brew-supply-chain-is-hardened-at-edit/index.mts",
+        "pulk/ci-poll-throttle-nudge/index.mts",
+        "pulk/claude-lockdown-guard/index.mts",
+        "pulk/clone-reviewed-repo-nudge/index.mts",
+        "pulk/codex-no-write-guard/index.mts",
+        "pulk/commit-author-guard/index.mts",
+        {
+          "path": "pulk/commit-message-format-guard/index.mts",
+          "triggers": [
+            "commit"
+          ]
+        },
+        "pulk/commit-size-nudge/index.mts",
+        {
+          "path": "pulk/convo-prose-nudge/index.mts",
+          "triggers": [
+            "gh issue",
+            "gh pr"
+          ]
+        },
+        "pulk/corepack-guard/index.mts",
+        "pulk/corrupt-rebase-guard/index.mts",
+        "pulk/default-branch-guard/index.mts",
+        "pulk/detached-head-write-guard/index.mts",
+        "pulk/fetch-allowlist-is-respected-at-edit/index.mts",
+        "pulk/fixes-need-tests-nudge/index.mts",
+        {
+          "path": "pulk/gh-body-code-format-guard/index.mts",
+          "triggers": [
+            "gh",
+            "--body",
+            "--body-file",
+            "--field",
+            "--raw-field"
+          ]
+        },
+        {
+          "path": "pulk/gh-token-hygiene-guard/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        {
+          "path": "pulk/history-rewrite-guard/index.mts",
+          "triggers": [
+            "commit-tree",
+            "filter-branch",
+            "filter-repo"
+          ]
+        },
+        {
+          "path": "pulk/issue-autolink-nudge/index.mts",
+          "triggers": [
+            "gh",
+            "git"
+          ]
+        },
+        {
+          "path": "pulk/mass-delete-guard/index.mts",
+          "triggers": [
+            "commit"
+          ]
+        },
+        "pulk/memory-pressure-guard/index.mts",
+        {
+          "path": "pulk/mixed-clock-recency-guard/index.mts",
+          "triggers": [
+            "stat"
+          ]
+        },
+        {
+          "path": "pulk/no-amend-peer-commit-guard/index.mts",
+          "triggers": [
+            "--amend"
+          ]
+        },
+        {
+          "path": "pulk/no-blind-keychain-read-guard/index.mts",
+          "triggers": [
+            "ConvertFrom-SecureString",
+            "Get-StoredCredential",
+            "find-generic-password",
+            "find-internet-password",
+            "keyring",
+            "secret-tool"
+          ]
+        },
+        "pulk/no-branch-reuse-nudge/index.mts",
+        {
+          "path": "pulk/no-chained-pausing-git-guard/index.mts",
+          "triggers": [
+            "rebase",
+            "merge",
+            "cherry-pick",
+            "am",
+            "revert"
+          ]
+        },
+        "pulk/no-ci-env-install-guard/index.mts",
+        {
+          "path": "pulk/no-clipboard-access-guard/index.mts",
+          "triggers": [
+            "]52;",
+            "pbpaste",
+            "wl-paste",
+            "xclip",
+            "xsel"
+          ]
+        },
+        {
+          "path": "pulk/no-commit-ai-attribution-guard/index.mts",
+          "triggers": [
+            "commit"
+          ]
+        },
+        {
+          "path": "pulk/no-corepack-guard/index.mts",
+          "triggers": [
+            "corepack"
+          ]
+        },
+        "pulk/no-credential-file-read-guard/index.mts",
+        "pulk/no-direct-linter-guard/index.mts",
+        {
+          "path": "pulk/no-duplicate-pr-guard/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        "pulk/no-empty-commit-guard/index.mts",
+        {
+          "path": "pulk/no-ext-issue-ref-guard/index.mts",
+          "triggers": [
+            "commit",
+            "gh"
+          ]
+        },
+        {
+          "path": "pulk/no-force-push-guard/index.mts",
+          "triggers": [
+            "push"
+          ]
+        },
+        "pulk/no-non-pulk-push-guard/index.mts",
+        {
+          "path": "pulk/no-npm-otp-flag-guard/index.mts",
+          "triggers": [
+            "--otp"
+          ]
+        },
+        "pulk/no-placeholder-commit-subject-guard/index.mts",
+        "pulk/no-pm-exec-guard/index.mts",
+        {
+          "path": "pulk/no-pr-assets-in-branch-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        "pulk/no-pr-from-default-branch-guard/index.mts",
+        "pulk/no-pr-from-default-checkout-guard/index.mts",
+        {
+          "path": "pulk/no-pr-in-squash-repo-guard/index.mts",
+          "triggers": [
+            "pr"
+          ]
+        },
+        {
+          "path": "pulk/no-pr-review-verdict-guard/index.mts",
+          "triggers": [
+            "pr review"
+          ]
+        },
+        {
+          "path": "pulk/no-premature-commit-kill-guard/index.mts",
+          "triggers": [
+            "git",
+            "kill",
+            "pause-on-failure"
+          ]
+        },
+        {
+          "path": "pulk/no-primary-branch-switch/index.mts",
+          "triggers": [
+            "checkout",
+            "switch"
+          ]
+        },
+        {
+          "path": "pulk/no-private-repo-leak-guard/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        {
+          "path": "pulk/no-pulk-pr-guard/index.mts",
+          "triggers": [
+            "pr"
+          ]
+        },
+        {
+          "path": "pulk/no-pulk-pr-to-main-guard/index.mts",
+          "triggers": [
+            "pr"
+          ]
+        },
+        {
+          "path": "pulk/no-pulk-scope-in-non-member-guard/index.mts",
+          "triggers": [
+            "commit"
+          ]
+        },
+        "pulk/no-raw-gh-auth-login-guard/index.mts",
+        {
+          "path": "pulk/no-revert-guard/index.mts",
+          "triggers": [
+            "--no-gpg-sign",
+            "--no-verify",
+            "HUSKY",
+            "SKIP_ASSET_DOWNLOAD",
+            "cat",
+            "commit.gpgsign",
+            "dd",
+            "git",
+            "python",
+            "sed",
+            "tee"
+          ]
+        },
+        {
+          "path": "pulk/no-screenshot-guard/index.mts",
+          "triggers": [
+            "SnippingTool.exe",
+            "flameshot",
+            "gnome-screenshot",
+            "grim",
+            "import",
+            "maim",
+            "screencapture",
+            "scrot",
+            "snippingtool",
+            "spectacle"
+          ]
+        },
+        {
+          "path": "pulk/no-self-referential-symlink-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        {
+          "path": "pulk/no-shell-injection-bypass-guard/index.mts",
+          "triggers": [
+            "(",
+            "=",
+            "emulate",
+            "sysopen",
+            "sysread",
+            "sysseek",
+            "syswrite",
+            "zmodload",
+            "zpty",
+            "ztcp"
+          ]
+        },
+        "pulk/no-stdin-flag-without-input-guard/index.mts",
+        "pulk/no-strip-types-guard/index.mts",
+        {
+          "path": "pulk/no-subagent-publish-guard/index.mts",
+          "triggers": [
+            "git",
+            "gh"
+          ]
+        },
+        "pulk/no-sync-transient-git-guard/index.mts",
+        "pulk/no-tail-install-out-guard/index.mts",
+        {
+          "path": "pulk/no-total-squash-guard/index.mts",
+          "triggers": [
+            "push"
+          ]
+        },
+        {
+          "path": "pulk/no-tsx-guard/index.mts",
+          "triggers": [
+            "tsx",
+            "ts-node"
+          ]
+        },
+        {
+          "path": "pulk/no-unasked-non-pulk-pr-guard/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        "pulk/no-unsafe-delete-guard/index.mts",
+        "pulk/no-verify-format-nudge/index.mts",
+        {
+          "path": "pulk/no-version-bump-pr-guard/index.mts",
+          "triggers": [
+            "pr",
+            "pulls"
+          ]
+        },
+        {
+          "path": "pulk/no-vitest-double-dash-guard/index.mts",
+          "triggers": [
+            "npm",
+            "pnpm",
+            "vitest",
+            "yarn"
+          ]
+        },
+        {
+          "path": "pulk/node-modules-staging-guard/index.mts",
+          "triggers": [
+            "git add",
+            "node_modules",
+            "package-lock.json",
+            "pnpm-lock.yaml"
+          ]
+        },
+        "pulk/non-pulk-pr-issue-ask-guard/index.mts",
+        {
+          "path": "pulk/npm-2fa-needs-pty-guard/index.mts",
+          "triggers": [
+            "npm"
+          ]
+        },
+        "pulk/npm-otp-flow-nudge/index.mts",
+        {
+          "path": "pulk/operate-from-repo-root-guard/index.mts",
+          "triggers": [
+            "npm",
+            "yarn"
+          ]
+        },
+        {
+          "path": "pulk/overeager-staging-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        "pulk/package-manager-auto-update-is-disabled-at-edit/index.mts",
+        "pulk/peer-resource-lease-guard/index.mts",
+        {
+          "path": "pulk/pr-body-style-guard/index.mts",
+          "triggers": [
+            "gh issue",
+            "gh pr"
+          ]
+        },
+        {
+          "path": "pulk/pr-comment-brevity-guard/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        {
+          "path": "pulk/pr-comment-shape-nudge/index.mts",
+          "triggers": [
+            "gh"
+          ]
+        },
+        "pulk/pr-vs-push-default-nudge/index.mts",
+        "pulk/pre-commit-race-nudge/index.mts",
+        "pulk/prefer-pnpm-over-npm-guard/index.mts",
+        "pulk/prefer-rebase-over-revert-nudge/index.mts",
+        {
+          "path": "pulk/prefer-vitest-guard/index.mts",
+          "triggers": [
+            "--test",
+            "ts-node",
+            "tsx",
+            "vitest"
+          ]
+        },
+        {
+          "path": "pulk/primary-checkout-branch-guard/index.mts",
+          "triggers": [
+            "checkout",
+            "switch"
+          ]
+        },
+        {
+          "path": "pulk/private-name-nudge/index.mts",
+          "triggers": [
+            "gh",
+            "git"
+          ]
+        },
+        "pulk/proc-environ-exfil-guard/index.mts",
+        {
+          "path": "pulk/public-surface-nudge/index.mts",
+          "triggers": [
+            "gh",
+            "git"
+          ]
+        },
+        {
+          "path": "pulk/push-protected-branch-guard/index.mts",
+          "triggers": [
+            "push"
+          ]
+        },
+        "pulk/rebase-during-merge-guard/index.mts",
+        {
+          "path": "pulk/release-commit-subject-guard/index.mts",
+          "triggers": [
+            "release"
+          ]
+        },
+        {
+          "path": "pulk/release-defers-to-script-guard/index.mts",
+          "triggers": [
+            "cargo",
+            "docker",
+            "gh",
+            "git",
+            "node",
+            "npm",
+            "oras",
+            "package.json",
+            "pnpm",
+            "podman",
+            "yarn"
+          ]
+        },
+        {
+          "path": "pulk/release-tag-tied-guard/index.mts",
+          "triggers": [
+            "release"
+          ]
+        },
+        {
+          "path": "pulk/release-workflow-guard/index.mts",
+          "triggers": [
+            "dispatches",
+            "workflow"
+          ]
+        },
+        {
+          "path": "pulk/rg-replace-flag-guard/index.mts",
+          "triggers": [
+            "rg"
+          ]
+        },
+        "pulk/sabotage-target-guard/index.mts",
+        {
+          "path": "pulk/scan-label-in-commit-guard/index.mts",
+          "triggers": [
+            "commit"
+          ]
+        },
+        "pulk/sed-in-place-guard/index.mts",
+        {
+          "path": "pulk/shallow-clone-guard/index.mts",
+          "triggers": [
+            "clone"
+          ]
+        },
+        {
+          "path": "pulk/shell-substitution-in-message-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        {
+          "path": "pulk/single-lander-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        "pulk/small-pr-nudge/index.mts",
+        {
+          "path": "pulk/squash-freeze-boundary-guard/index.mts",
+          "triggers": [
+            "reset",
+            "rebase",
+            "commit-tree"
+          ]
+        },
+        "pulk/stale-log-read-nudge/index.mts",
+        {
+          "path": "pulk/stale-tree-clobber-guard/index.mts",
+          "triggers": [
+            "git"
+          ]
+        },
+        "pulk/task-scope-guard/index.mts",
+        "pulk/token-guard/index.mts",
+        "pulk/token-spend-guard/index.mts",
+        {
+          "path": "pulk/tsc-canonical-tsconfig-guard/index.mts",
+          "triggers": [
+            "tsc"
+          ]
+        },
+        "pulk/untrusted-coauthor-guard/index.mts",
+        {
+          "path": "pulk/upstream-gitlinks-are-absent-at-edit/index.mts",
+          "triggers": [
+            "upstream/"
+          ]
+        },
+        {
+          "path": "pulk/use-repo-test-script-guard/index.mts",
+          "triggers": [
+            "vitest",
+            "jest",
+            "mocha",
+            "--test",
+            "ava"
+          ]
+        },
+        "pulk/use-the-script-guard/index.mts",
+        {
+          "path": "pulk/verify-before-publish-guard/index.mts",
+          "triggers": [
+            "publish"
+          ]
+        },
+        "pulk/verify-render-pre-commit-nudge/index.mts",
+        "pulk/version-bump-order-guard/index.mts",
+        {
+          "path": "pulk/waiting-discipline-nudge/index.mts",
+          "triggers": [
+            "--remote",
+            "sleep",
+            "watch",
+            "checks"
+          ]
+        },
+        {
+          "path": "pulk/worktree-create-defers-to-script-guard/index.mts",
+          "triggers": [
+            "worktree"
+          ]
+        },
+        "pulk/zsh-word-split-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|MultiEdit|Write",
+      "hooks": [
+        {
+          "path": "pulk/bump-defers-to-release-guard/index.mts",
+          "triggers": [
+            "CHANGELOG",
+            "bump.mts",
+            "npm version",
+            "package.json",
+            "pnpm version",
+            "yarn version"
+          ]
+        },
+        {
+          "path": "pulk/code-as-law-nudge/index.mts",
+          "triggers": [
+            "aware",
+            "smarter",
+            "teach",
+            "understand"
+          ]
+        },
+        "pulk/no-pulk-fork-guard/index.mts",
+        {
+          "path": "pulk/no-upstream-edit-guard/index.mts",
+          "triggers": [
+            "upstream/"
+          ]
+        },
+        {
+          "path": "pulk/test-dir-name-guard/index.mts",
+          "triggers": [
+            "spec",
+            "tests"
+          ]
+        },
+        "pulk/trust-downgrade-guard/index.mts",
+        "pulk/use-package-json-scripts-guard/index.mts",
+        "pulk/uses-sha-verify-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|MultiEdit|Write|apply_patch",
+      "hooks": [
+        "pulk/ai-adapter-source-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|Write",
+      "hooks": [
+        "pulk/prefer-pipx-over-pip-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|Write|MultiEdit",
+      "hooks": [
+        "pulk/npmrc-trust-optout-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Grep",
+      "hooks": [
+        "pulk/prefer-fff-search-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Grep|Read|WebFetch",
+      "hooks": [
+        {
+          "path": "pulk/no-copyleft-source-read/index.mts",
+          "triggers": [
+            "rust-cache",
+            "trufflehog",
+            "upstream/"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Bash|Read",
+      "hooks": [
+        {
+          "path": "pulk/upstream-read-nudge/index.mts",
+          "triggers": [
+            "upstream/"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Bash|WebFetch",
+      "hooks": [
+        "pulk/prefer-mcp-server-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|mcp__.*",
+      "hooks": [
+        {
+          "path": "pulk/honeypot-echo-guard/index.mts",
+          "triggers": [
+            "gh",
+            "mcp__"
+          ]
+        },
+        {
+          "path": "pulk/no-github-ai-attribution-guard/index.mts",
+          "triggers": [
+            "gh",
+            "mcp__"
+          ]
+        },
+        {
+          "path": "pulk/outbound-voice-nudge/index.mts",
+          "triggers": [
+            "gh",
+            "mcp__"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Edit|MultiEdit",
+      "hooks": [
+        "pulk/no-removal-comment-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|MultiEdit|NotebookEdit|Write",
+      "hooks": [
+        "pulk/upstream-is-read-only-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|MultiEdit|Write",
+      "hooks": [
+        "pulk/config-refs-are-segregated-at-edit/index.mts",
+        {
+          "path": "pulk/crlf-split-nudge/index.mts",
+          "triggers": [
+            ".split("
+          ]
+        },
+        {
+          "path": "pulk/defer-to-script-nudge/index.mts",
+          "triggers": [
+            "SKILL.md",
+            "/commands/"
+          ]
+        },
+        "pulk/foreign-repo-conventions-nudge/index.mts",
+        "pulk/gitignore-is-single-file-at-edit/index.mts",
+        "pulk/golden-fixtures-are-named-golden-at-edit/index.mts",
+        {
+          "path": "pulk/latest-release-pin-guard/index.mts",
+          "triggers": [
+            ".gitmodules",
+            "lockstep"
+          ]
+        },
+        "pulk/memories-are-codified-at-edit/index.mts",
+        "pulk/no-comment-essays-guard/index.mts",
+        "pulk/no-description-aside-guard/index.mts",
+        "pulk/no-ignoring-tracked-file-guard/index.mts",
+        "pulk/no-private-ref-in-tests-docs-guard/index.mts",
+        {
+          "path": "pulk/no-unmocked-ai-guard/index.mts",
+          "triggers": [
+            "spawnAiAgent"
+          ]
+        },
+        "pulk/prefer-inline-small-dependency-nudge/index.mts",
+        "pulk/pulk-drift-guard/index.mts",
+        "pulk/pulk-membership-claim-guard/index.mts",
+        "pulk/test-env-scrub-order-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|NotebookEdit|Write|MultiEdit|apply_patch|Bash",
+      "hooks": [
+        "pulk/parallel-agent-edit-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write",
+      "hooks": [
+        "pulk/bundle-stale-reminder/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write|MultiEdit",
+      "hooks": [
+        "pulk/ai-config-poisoning-guard/index.mts",
+        "pulk/alpha-sort-nudge/index.mts",
+        "pulk/bundle-flags-guard/index.mts",
+        "pulk/c8-ignore-reason-guard/index.mts",
+        "pulk/catch-message-guard/index.mts",
+        "pulk/changelog-entry-shape-nudge/index.mts",
+        "pulk/changelog-no-empty-guard/index.mts",
+        "pulk/check-new-deps/index.mts",
+        "pulk/claude-code-action-lockdown-guard/index.mts",
+        "pulk/claude-md-defer-detail-nudge/index.mts",
+        "pulk/claude-md-rule-add-guard/index.mts",
+        "pulk/claude-md-section-size-guard/index.mts",
+        "pulk/claude-md-size-guard/index.mts",
+        "pulk/claude-segmentation-guard/index.mts",
+        "pulk/consumer-grep-nudge/index.mts",
+        "pulk/denied-domain-reference-guard/index.mts",
+        "pulk/env-kill-switches-are-absent-at-edit/index.mts",
+        "pulk/gitmodules-comment-guard/index.mts",
+        "pulk/immutable-release-guard/index.mts",
+        "pulk/inline-script-defer-guard/index.mts",
+        "pulk/link-protocol-dep-guard/index.mts",
+        "pulk/lock-step-ref-nudge/index.mts",
+        "pulk/logger-guard/index.mts",
+        "pulk/markdown-filenames-are-canonical-at-edit/index.mts",
+        "pulk/minimum-release-age-guard/index.mts",
+        "pulk/module-noun-name-guard/index.mts",
+        "pulk/new-hook-claude-md-guard/index.mts",
+        "pulk/no-blanket-file-exclusion-guard/index.mts",
+        "pulk/no-boolean-trap-guard/index.mts",
+        "pulk/no-designated-ignore-guard/index.mts",
+        "pulk/no-disable-lint-rule-guard/index.mts",
+        "pulk/no-file-oxlint-disable-guard/index.mts",
+        "pulk/no-hook-cmd-regex-guard/index.mts",
+        "pulk/no-meta-comments-guard/index.mts",
+        "pulk/no-new-config-guard/index.mts",
+        "pulk/no-other-linters-guard/index.mts",
+        "pulk/no-pkgjson-pnpm-overrides-guard/index.mts",
+        "pulk/no-platform-import-guard/index.mts",
+        "pulk/no-repo-scope-in-pulk-config-guard/index.mts",
+        "pulk/no-test-in-scripts-guard/index.mts",
+        "pulk/no-token-in-dotenv-guard/index.mts",
+        "pulk/no-underscore-ident-guard/index.mts",
+        "pulk/no-unisolated-git-fixture-guard/index.mts",
+        "pulk/no-unmocked-net-guard/index.mts",
+        "pulk/options-param-naming-guard/index.mts",
+        "pulk/path-guard/index.mts",
+        "pulk/paths-mts-inherit-guard/index.mts",
+        "pulk/personal-path-guard/index.mts",
+        "pulk/plan-location-guard/index.mts",
+        "pulk/pointer-comment-nudge/index.mts",
+        "pulk/prefer-async-spawn-guard/index.mts",
+        "pulk/prefer-fn-decl-guard/index.mts",
+        "pulk/prefer-json-clone-guard/index.mts",
+        "pulk/prefer-type-import-guard/index.mts",
+        "pulk/private-package-name-guard/index.mts",
+        "pulk/private-paths-are-absent-at-edit/index.mts",
+        "pulk/prompt-injection-guard/index.mts",
+        "pulk/pull-request-target-guard/index.mts",
+        "pulk/readme-pulk-shape-guard/index.mts",
+        "pulk/report-location-guard/index.mts",
+        "pulk/reserved-script-dir-guard/index.mts",
+        "pulk/rule-citations-are-generic-at-edit/index.mts",
+        {
+          "path": "pulk/scratch-in-tree-guard/index.mts",
+          "triggers": [
+            "tmp"
+          ]
+        },
+        "pulk/secret-content-guard/index.mts",
+        "pulk/snapshot-hostile-require-guard/index.mts",
+        "pulk/soak-exclude-date-guard/index.mts",
+        "pulk/soak-exclude-scope-guard/index.mts",
+        "pulk/soak-pin-needs-annotation-guard/index.mts",
+        "pulk/synthesized-script-edit-guard/index.mts",
+        "pulk/target-arch-env-guard/index.mts",
+        "pulk/test-network-pattern-nudge/index.mts",
+        "pulk/test-platform-coverage-nudge/index.mts",
+        "pulk/test-script-defers-guard/index.mts",
+        "pulk/vitest-vs-node-test-guard/index.mts",
+        "pulk/vscode-folder-open-task-guard/index.mts",
+        "pulk/workflow-multiline-body-guard/index.mts",
+        "pulk/workflow-sha-pins-are-stamped-at-edit/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write|MultiEdit|Bash",
+      "hooks": [
+        {
+          "path": "pulk/mermaid-github-safe-nudge/index.mts",
+          "triggers": [
+            "mermaid"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Edit|Write|MultiEdit|Read|Grep|Glob|Bash",
+      "hooks": [
+        "pulk/cross-repo-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Edit|Write|NotebookEdit",
+      "hooks": [
+        "pulk/peer-claim-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Skill",
+      "hooks": [
+        "pulk/skill-usage-logger/index.mts"
+      ]
+    },
+    {
+      "matcher": "Task|Agent",
+      "hooks": [
+        "pulk/agent-prompt-budget-guard/index.mts",
+        "pulk/parallel-spawn-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Workflow",
+      "hooks": [
+        "pulk/workflow-agent-task-tools-nudge/index.mts"
+      ]
+    },
+    {
+      "matcher": "Write",
+      "hooks": [
+        "pulk/no-shrinking-overwrite-guard/index.mts",
+        "pulk/prefix-subdir-guard/index.mts"
+      ]
+    },
+    {
+      "matcher": "Write|Edit|MultiEdit",
+      "hooks": [
+        "pulk/no-registry-mutation-in-repo-script-nudge/index.mts"
+      ]
+    }
+  ],
+  "SessionStart": [
+    {
+      "matcher": "",
+      "hooks": [
+        "pulk/account-snapshot-recorder/index.mts",
+        "pulk/ai-balancer-proxy-start/index.mts",
+        "pulk/ai-shim-start/index.mts",
+        "pulk/broken-hook-detector/index.mts",
+        "pulk/git-config-write-guard/index.mts",
+        "pulk/memory-discovery-nudge/index.mts",
+        "pulk/model-fallback/index.mts",
+        "pulk/repo-map-refresh/index.mts",
+        "pulk/worktree-sweep/index.mts"
+      ]
+    }
+  ],
+  "Stop": [
+    {
+      "matcher": "",
+      "hooks": [
+        "pulk/adversarial-review-nudge/index.mts",
+        "pulk/ai-config-drift-nudge/index.mts",
+        "pulk/answer-questions-nudge/index.mts",
+        "pulk/answer-status-requests-nudge/index.mts",
+        "pulk/anti-prose-guard/index.mts",
+        "pulk/artifact-gates-on-stop/index.mts",
+        "pulk/auth-rotation-nudge/index.mts",
+        "pulk/auto-land-on-stop/index.mts",
+        "pulk/auto-push-on-stop/index.mts",
+        "pulk/bot-comment-collapse-guard/index.mts",
+        "pulk/codify-footgun-nudge/index.mts",
+        "pulk/commit-cadence-nudge/index.mts",
+        "pulk/commit-pr-nudge/index.mts",
+        "pulk/compound-lessons-nudge/index.mts",
+        "pulk/deferred-residue-guard/index.mts",
+        "pulk/dirty-worktree-stop-guard/index.mts",
+        "pulk/dogfood-sync-nudge/index.mts",
+        "pulk/done-is-done-nudge/index.mts",
+        "pulk/dont-blame-nudge/index.mts",
+        "pulk/dont-stop-mid-queue-nudge/index.mts",
+        "pulk/drift-check-nudge/index.mts",
+        "pulk/enqueue-dont-pivot-nudge/index.mts",
+        "pulk/error-messages-are-thorough-at-edit/index.mts",
+        "pulk/excuse-detector/index.mts",
+        "pulk/file-size-nudge/index.mts",
+        "pulk/follow-direct-imperative-nudge/index.mts",
+        "pulk/git-identity-drift-nudge/index.mts",
+        "pulk/goal-scope-nudge/index.mts",
+        "pulk/handoff-command-nudge/index.mts",
+        "pulk/handoff-request-guard/index.mts",
+        "pulk/human-gate-ends-turn-guard/index.mts",
+        "pulk/judgment-nudge/index.mts",
+        "pulk/keep-working-while-waiting-nudge/index.mts",
+        "pulk/land-fast-nudge/index.mts",
+        "pulk/no-orphaned-staging/index.mts",
+        {
+          "path": "pulk/no-pulk-pr-link-guard/index.mts",
+          "triggers": [
+            "pull/new"
+          ]
+        },
+        "pulk/observed-test-failure-stop-guard/index.mts",
+        "pulk/path-regex-normalize-nudge/index.mts",
+        "pulk/plan-review-nudge/index.mts",
+        "pulk/prefer-evergreen-target-nudge/index.mts",
+        {
+          "path": "pulk/prefer-script-emission-guard/index.mts",
+          "triggers": [
+            "gh",
+            "npm"
+          ]
+        },
+        "pulk/primary-checkout-on-default-stop-guard/index.mts",
+        "pulk/provenance-publish-nudge/index.mts",
+        "pulk/reply-code-format-guard/index.mts",
+        "pulk/reply-prose-nudge/index.mts",
+        "pulk/reply-ref-link-guard/index.mts",
+        "pulk/reply-tone-nudge/index.mts",
+        "pulk/revert-bypass-last-resort-nudge/index.mts",
+        "pulk/session-handoff-nudge/index.mts",
+        "pulk/setup-security-tools/index.mts",
+        "pulk/silent-guard-compliance-guard/index.mts",
+        "pulk/spend-warning-nudge/index.mts",
+        "pulk/squash-history-nudge/index.mts",
+        "pulk/stale-process-sweeper/index.mts",
+        "pulk/ste-language-guard/index.mts",
+        "pulk/stop-means-commit-guard/index.mts",
+        "pulk/sweep-ds-store/index.mts",
+        "pulk/sync-first-triage-nudge/index.mts",
+        "pulk/unaddressed-review-feedback-guard/index.mts",
+        "pulk/unbacked-claim-nudge/index.mts",
+        "pulk/uncodified-lesson-nudge/index.mts",
+        "pulk/unpushed-main-nudge/index.mts",
+        "pulk/variant-analysis-nudge/index.mts",
+        "pulk/verify-absence-claims-nudge/index.mts",
+        "pulk/worktree-sweep/index.mts"
+      ]
+    },
+    {
+      "matcher": "Bash|Edit|MultiEdit|Write",
+      "hooks": [
+        {
+          "path": "pulk/code-as-law-nudge/index.mts",
+          "triggers": [
+            "aware",
+            "smarter",
+            "teach",
+            "understand"
+          ]
+        }
+      ]
+    },
+    {
+      "matcher": "Edit|Write",
+      "hooks": [
+        "pulk/bundle-stale-reminder/index.mts"
+      ]
+    }
+  ],
+  "UserPromptSubmit": [
+    {
+      "matcher": "",
+      "hooks": [
+        "pulk/agent-orphan-sweep-nudge/index.mts",
+        "pulk/ai-balancer-watchdog/index.mts",
+        "pulk/codify-route-nudge/index.mts",
+        "pulk/model-policy-guard/index.mts",
+        "pulk/yubikey-otp-silence-nudge/index.mts"
+      ]
+    }
+  ]
+}

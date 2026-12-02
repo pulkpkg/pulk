@@ -1,0 +1,7 @@
+{
+  "mcpServers": {
+    "pulk": {
+      "command": "pulk-mcp"
+    }
+  }
+}

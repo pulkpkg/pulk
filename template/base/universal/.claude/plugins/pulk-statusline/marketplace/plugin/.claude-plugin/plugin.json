@@ -1,0 +1,8 @@
+{
+  "name": "pulk-statusline",
+  "version": "1.0.0",
+  "description": "Pulk Claude session and spend status under the prompt",
+  "author": {
+    "name": "Pulk pulk"
+  }
+}

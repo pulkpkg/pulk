@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "pillars": {
+    "dry": {
+      "enabled": true,
+      "budgetPath": "data/dry/budget.json"
+    },
+    "parity": {
+      "enabled": true,
+      "budgetPath": "data/parity/budget.json",
+      "matrixDir": ".pulk/lockstep"
+    },
+    "perf": {
+      "enabled": true,
+      "baselinesPath": "data/perf/baselines.json",
+      "asmBudgetPath": "data/asm/budget.json",
+      "binaryBudgetPath": "data/binary/budget.json",
+      "proofsPath": "data/asm/proofs.generated.json",
+      "deoptConfigPath": ".config/deopt.json"
+    },
+    "cover": {
+      "enabled": true,
+      "budgetPath": "data/cover/budget.json",
+      "scanRoots": ["src", "scripts", "packages"]
+    }
+  }
+}

@@ -1,0 +1,174 @@
+name: 'cron: weekly update'
+run-name: 'cron: weekly update'
+
+# The runner applies dependency updates, installs, and fixes before PR creation.
+# The Release App push starts downstream CI, which runs the required tests.
+
+on:
+  schedule:
+    # Monday 09:00 UTC — the full weekly update.
+    - cron: '0 9 * * 1'
+    # Daily 08:00 UTC — soaked-exclusion promotion via the same runner.
+    - cron: '0 8 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: weekly-update
+  cancel-in-progress: false
+
+cache-mode: none
+
+jobs:
+  check-updates:
+    name: Check for updates
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      actionable: ${{ steps.gate.outputs.actionable }}
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_REF: ${{ github.ref }}
+        # code-is-law: allow-run
+        run: |
+          set -euo pipefail
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--no-tags --prune --depth 1 origin "${TRIGGER_REF}")
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach FETCH_HEAD
+
+      - name: 'Set up and install'
+        uses: ./.github/actions/pulk/setup-and-install
+        with:
+
+      # The runner script IS the gate: exit 0 = actionable drift, 1 = no-op.
+      - name: Run the check-updates gate
+        id: gate
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node .pulk/scripts/ci/weekly-update-steps.mts check-updates
+
+  update:
+    cache-mode: read
+    name: Update dependencies
+    needs: check-updates
+    if: ${{ needs.check-updates.outputs.actionable == 'true' }}
+    runs-on: ${{ vars.AIAH_RUNNER || 'depot-ubuntu-24.04-4' }}
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      packages: read
+      pull-requests: read
+    steps:
+      - name: Bootstrap checkout
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TRIGGER_REF: ${{ github.ref }}
+        # code-is-law: allow-run
+        run: |
+          set -euo pipefail
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--no-tags --prune --depth 1 origin "${TRIGGER_REF}")
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach FETCH_HEAD
+
+      - name: 'Set up and install'
+        uses: ./.github/actions/pulk/setup-and-install
+        with:
+
+      - name: 'Set up aiah'
+        uses: ./.github/actions/pulk/setup-aiah
+        id: aiah
+
+      - name: 'Mint PR branch token'
+        id: pr-branch-app
+        uses: ./.github/actions/pulk/github-pr-branch-app-token
+        with:
+          client-id: ${{ secrets.PULK_PR_CLIENT_ID || vars.PULK_PR_CLIENT_ID }}
+          private-key: ${{ secrets.PULK_PR_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Run the weekly update
+        shell: bash
+        env:
+          # Env-var indirection: expanding the expression inside `run:` is the
+          # template-injection shape zizmor blocks.
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          GITHUB_TOKEN: ${{ github.token }}
+          AIAH_READY: ${{ steps.aiah.outputs.ready }}
+          PR_APP_SLUG: ${{ steps.pr-branch-app.outputs.slug }}
+          SERVER_URL: ${{ github.server_url }}
+        run: node .pulk/scripts/ci/weekly-update-steps.mts run-update
+
+      - name: Validate PR branch delivery
+        shell: bash
+        env:
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: node .pulk/scripts/weekly-update.mts --validate-delivery --branch weekly-update --default-branch "${DEFAULT_BRANCH}" --base-ref "origin/${DEFAULT_BRANCH}"
+
+      - name: 'Mint PR token'
+        id: pr-app
+        uses: ./.github/actions/pulk/github-pr-app-token
+        with:
+          client-id: ${{ secrets.PULK_PR_CLIENT_ID || vars.PULK_PR_CLIENT_ID }}
+          private-key: ${{ secrets.PULK_PR_APP_PRIVATE_KEY }}
+          repositories: ${{ github.event.repository.name }}
+
+      - name: Commit update fixes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.pr-branch-app.outputs.token }}
+          BASE: ${{ github.event.repository.default_branch }}
+          REPOSITORY: ${{ github.repository }}
+        run: node .pulk/scripts/ci/weekly-update-steps.mts commit-fixes
+
+      - name: Ensure dependency labels
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.pr-app.outputs.token }}
+          REPOSITORY: ${{ github.repository }}
+        run: node .pulk/scripts/ci/weekly-update-steps.mts ensure-labels
+
+      - name: Push the branch and open or refresh the PR
+        shell: bash
+        env:
+          GH_TOKEN: ${{ steps.pr-app.outputs.token }}
+          BRANCH_TOKEN: ${{ steps.pr-branch-app.outputs.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          BASE: ${{ github.event.repository.default_branch }}
+        run: node .pulk/scripts/ci/weekly-update-steps.mts deliver-pr

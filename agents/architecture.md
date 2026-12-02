@@ -1,0 +1,4 @@
+# Architecture and design
+
+- Turn implicit state machines into explicit state machines so the code is immediately understandable and entire classes of bugs become unrepresentable. Replace ad-hoc boolean flags, nullable field pairs, and untyped mode strings with explicit state enums or frozen state constants, named transition tables or reducers, and single-settlement guards. DRY out shared state-machine mechanics into a small reusable transition-guarded helper such as `src/pulk/state-machine.mjs` instead of repeating transition validation across modules, while keeping independently publishable packages self-contained.
+- Avoid adding ad-hoc flags or environment variables for behavior that should run automatically and fast by default. Keep command flags minimal and opt for focused, specialized `.mts` scripts over flag-heavy multipurpose commands.

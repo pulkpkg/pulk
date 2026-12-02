@@ -1,0 +1,79 @@
+# Opt-in GitHub Code Quality line coverage upload. Requires the Pulk
+# coverage/accumulate files, .config/coverage.json, check, and test:integration.
+# Tests run without elevated permissions; a separate job uploads the report.
+name: 'Code coverage upload'
+run-name: 'Code coverage upload'
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  coverage:
+    name: Generate cumulative coverage
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    permissions:
+      contents: read
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Set up and install
+        uses: ./.github/actions/pulk/setup-and-install
+        with:
+          checkout: 'false'
+
+      - name: Run Pulk cumulative coverage
+        shell: bash
+        env:
+          COVERAGE_RUN: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        run: node .pulk/scripts/cover/github-code-coverage-steps.mts
+
+      - name: Convert cumulative Istanbul coverage to Cobertura
+        run: node .pulk/scripts/cover/istanbul-to-cobertura.mts .cache/coverage/linux-x64/combined/coverage-final.json .cache/pulk/coverage/cobertura.xml
+
+      - name: Preserve Cobertura report
+        uses: ./.github/actions/pulk/upload-artifact
+        with:
+          name: github-code-coverage
+          path: .cache/pulk/coverage/cobertura.xml
+
+  upload:
+    name: Upload coverage to GitHub Code Quality
+    needs: coverage
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository) ||
+      (github.event_name == 'push' && github.ref_name == github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      code-quality: write
+      pull-requests: read
+    steps:
+      - name: Check out workflow helpers
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      - name: Download Cobertura report
+        uses: ./.github/actions/pulk/download-artifact
+        with:
+          name: github-code-coverage
+          path: .cache/pulk/coverage-upload
+
+      - name: Upload line coverage
+        uses: actions/upload-code-coverage@2b21a77928be8d5168c2b9581a67f2adbebacc52 # v1
+        with:
+          file: .cache/pulk/coverage-upload/cobertura.xml
+          language: TypeScript
+          label: code-coverage/pulk-cumulative

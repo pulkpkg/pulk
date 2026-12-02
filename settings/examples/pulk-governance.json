@@ -1,0 +1,14 @@
+{
+  "$schema": "../github-settings.schema.json",
+  "description": "Pulk example posture copied as a reference only. Do not apply this profile to Pulk or a consumer without reviewing repository visibility, owner type, and plan support.",
+  "schemaVersion": 1,
+  "interactionLimit": {
+    "limit": "existing_users",
+    "expiry": "six_months"
+  },
+  "pullRequestLimit": {
+    "restrictToWriteAccess": true,
+    "maxOpenPerUser": 5
+  },
+  "commitComments": false
+}

@@ -1,0 +1,188 @@
+name: Check native binaries
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'packages/check/native/Cargo.toml'
+      - 'packages/check/native/rustfmt.toml'
+      - 'packages/check/native/src/**'
+      - '.github/workflows/check-native-binaries.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'packages/check/native/Cargo.toml'
+      - 'packages/check/native/rustfmt.toml'
+      - 'packages/check/native/src/**'
+      - '.github/workflows/check-native-binaries.yml'
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Publish the built binaries to GHCR
+        type: boolean
+        required: false
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-native-binaries-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  build:
+    name: Build ${{ matrix.platform }}
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      fail-fast: true
+      matrix:
+        include:
+          - platform: darwin-arm64
+            runner: macos-15
+            rust_target: aarch64-apple-darwin
+            ext: ''
+            secondary_platform: darwin-x64
+            secondary_rust_target: x86_64-apple-darwin
+          - platform: linux-arm64
+            runner: ubuntu-24.04-arm
+            rust_target: aarch64-unknown-linux-gnu
+            ext: ''
+            secondary_platform: linux-arm64-musl
+            secondary_rust_target: aarch64-unknown-linux-musl
+            musl: true
+          - platform: linux-x64
+            runner: ubuntu-24.04
+            rust_target: x86_64-unknown-linux-gnu
+            ext: ''
+            secondary_platform: linux-x64-musl
+            secondary_rust_target: x86_64-unknown-linux-musl
+            musl: true
+          - platform: win32-arm64
+            runner: windows-11-arm
+            rust_target: aarch64-pc-windows-msvc
+            ext: '.exe'
+            secondary_platform: ''
+            secondary_rust_target: ''
+          - platform: win32-x64
+            runner: windows-2025
+            rust_target: x86_64-pc-windows-msvc
+            ext: '.exe'
+            secondary_platform: ''
+            secondary_rust_target: ''
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0 (2026-07-16)
+
+      - name: Set up Node.js
+        uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0 (2025-12-03)
+        with:
+          node-version-file: .node-version
+          package-manager-cache: false
+
+      - name: Tune Linux ephemeral runner I/O and git checkout
+        if: runner.os == 'Linux' && runner.environment == 'github-hosted'
+        run: node scripts/ci/tune-linux-runner.mts
+
+      - name: Install Rust target
+        working-directory: packages/check/native
+        env:
+          RUST_TARGET: ${{ matrix.rust_target }}
+        run: |
+          rustup toolchain install 1.101.0 --profile minimal --target "$RUST_TARGET"
+          rustup default 1.101.0
+        shell: bash
+
+      - name: Install secondary Rust target
+        if: matrix.secondary_rust_target != ''
+        working-directory: packages/check/native
+        env:
+          RUST_TARGET: ${{ matrix.secondary_rust_target }}
+        run: rustup target add "$RUST_TARGET"
+        shell: bash
+
+      - name: Install musl linker
+        if: matrix.musl == true
+        run: sudo apt-get update && sudo apt-get install --yes musl-tools
+        shell: bash
+
+      - name: Build release binaries
+        working-directory: packages/check/native
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          RUST_TARGET: ${{ matrix.rust_target }}
+        run: cargo build --release --target "$RUST_TARGET"
+        shell: bash
+
+      - name: Build secondary release binaries
+        if: matrix.secondary_rust_target != ''
+        working-directory: packages/check/native
+        env:
+          CARGO_TARGET_AARCH64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          CARGO_TARGET_X86_64_UNKNOWN_LINUX_MUSL_LINKER: musl-gcc
+          RUST_TARGET: ${{ matrix.secondary_rust_target }}
+        run: cargo build --release --target "$RUST_TARGET"
+        shell: bash
+
+      - name: Package binaries
+        env:
+          EXT: ${{ matrix.ext }}
+          PLATFORM: ${{ matrix.platform }}
+          RUST_TARGET: ${{ matrix.rust_target }}
+        run: node scripts/ci/native-binaries.mts package --kind check-native
+
+      - name: Package secondary binaries
+        if: matrix.secondary_platform != ''
+        env:
+          EXT: ${{ matrix.ext }}
+          PLATFORM: ${{ matrix.secondary_platform }}
+          RUST_TARGET: ${{ matrix.secondary_rust_target }}
+        run: node scripts/ci/native-binaries.mts package --kind check-native
+
+      - name: Save manual build artifact
+        if: github.event_name == 'workflow_dispatch' && inputs.publish != true
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0 (2025-10-24)
+        with:
+          name: pulk-check-native-${{ matrix.platform }}
+          path: ${{ runner.temp }}/pulk-check-native-${{ matrix.platform }}.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Save secondary manual build artifact
+        if: github.event_name == 'workflow_dispatch' && inputs.publish != true && matrix.secondary_platform != ''
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5.0.0 (2025-10-24)
+        with:
+          name: pulk-check-native-${{ matrix.secondary_platform }}
+          path: ${{ runner.temp }}/pulk-check-native-${{ matrix.secondary_platform }}.tar.gz
+          if-no-files-found: error
+          retention-days: 7
+
+      - name: Install ORAS
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
+        uses: oras-project/setup-oras@5e2f2482b30b0cb3e14e67f89a80c88c659a7c63 # v2.0.3 (2026-10-27)
+        with:
+          version: 1.3.6
+
+      - name: Publish immutable platform artifact
+        if: github.repository == 'pulkpkg/pulk' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true))
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          PLATFORM: ${{ matrix.platform }}
+          REPOSITORY: ghcr.io/pulkpkg/pulk/check-native
+        run: node scripts/ci/native-binaries.mts publish --kind check-native
+
+      - name: Publish secondary immutable platform artifact
+        if: github.repository == 'pulkpkg/pulk' && github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.publish == true)) && matrix.secondary_platform != ''
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_ACTOR: ${{ github.actor }}
+          PLATFORM: ${{ matrix.secondary_platform }}
+          REPOSITORY: ghcr.io/pulkpkg/pulk/check-native
+        run: node scripts/ci/native-binaries.mts publish --kind check-native

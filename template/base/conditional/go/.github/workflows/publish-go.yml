@@ -1,0 +1,176 @@
+# PRESET — seeded once from template/presets/.github/workflows/publish-go.yml, then
+# repo-owned. Edit freely after seeding; the pulk sync will not overwrite local edits.
+#
+# go-publish — verify + proxy/checksum-warm an ALREADY-CUT vX.Y.Z release tag.
+#
+# Default flow: manual dispatch, DRY-RUN unless `publish: true`. Go has NO push
+# registry, NO publish token, and NO OIDC/trusted-publishing — the pushed semver tag
+# IS the artifact. proxy.golang.org fetches it, sum.golang.org pins its checksum in an
+# immutable transparency log, and pkg.go.dev indexes it. This workflow therefore holds
+# NO secret: it runs unauthenticated reads against public services to (1) verify the
+# tagged module builds/tests/vets clean and its go.sum is intact, and (2) warm the
+# public proxy and confirm the exact version resolves with a checksum that matches the
+# transparency log. The release tag itself is cut upstream (release-github.yml); this
+# job never pushes, so it stays at contents: read — no crates/npm-style auth applies.
+#
+# The `go-publish` CI environment (required reviewers) gates ONLY the real run: once
+# proxy.golang.org + sum.golang.org record a version its checksum is FROZEN, and moving
+# the tag afterward is a pulk-wide `SECURITY ERROR: checksum mismatch`. That
+# immutability is why the human gate matters even though there is no secret to scope —
+# do NOT strip the gate as "unnecessary for a tag push."
+#
+# SLSA/build-provenance attestation is N/A for a pure Go module: consumers fetch the
+# proxy-generated module zip, not a CI artifact, and integrity is rooted in the Go
+# checksum database. Only if a release also ships prebuilt BINARIES should those be
+# attested (add actions/attest-build-provenance + id-token/attestations:write on a
+# SEPARATE job — never on this verify-only job).
+name: 'publish: go'
+run-name: 'publish: go'
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to verify + warm (vX.Y.Z, or <subdir>/vX.Y.Z for a nested module). Must already be pushed.'
+        required: true
+        type: string
+      publish:
+        description: 'Publish for real (false = dry-run, the default).'
+        type: boolean
+        default: false
+
+# Least privilege: this workflow verifies an already-pushed tag and warms public,
+# unauthenticated services. It never writes to the repo, never pushes a tag, and mints
+# no token — so no id-token/contents:write/attestations scope is warranted.
+permissions:
+  contents: read
+
+# Serialize per-tag; never cancel a real warm mid-flight (unlike CI, which cancels).
+concurrency:
+  group: go-publish-${{ github.workflow }}-${{ inputs.tag }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+# Frozen, safe Go environment for every step. GOSUMDB stays ON (transparency log);
+# GOFLAGS=-mod=readonly makes `go` refuse to rewrite go.sum; GOTOOLCHAIN=local blocks
+# any surprise toolchain download from the toolchain proxy (a Go-specific supply-chain
+# vector). GOPROXY carries `direct` here for the build/verify steps only; the post-tag
+# proxy check overrides it to the public proxy WITHOUT `direct` so a miss hard-fails.
+# NOTE: deprecated/insecure kill-switches (GONOSUMCHECK, GONOSUMDB, GOINSECURE,
+# GOFLAGS=-insecure, GOSUMDB=off, GIT_SSL_NO_VERIFY, GOPRIVATE for this module) are
+# intentionally ABSENT and asserted-absent below.
+env:
+  GOTOOLCHAIN: local
+  GOFLAGS: -mod=readonly
+  GOPROXY: https://proxy.golang.org,direct
+  GOSUMDB: sum.golang.org
+
+jobs:
+  verify-and-warm:
+    name: Verify and warm module cache
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Human gate on the real run only; dry-run stays ungated (empty string).
+    environment: ${{ inputs.publish == true && 'go-publish' || '' }}
+    permissions:
+      contents: read
+    # All attacker-influençable dispatch/context reaches the shell ONLY via env — no
+    # ${{ }} is interpolated inside any run: body (zizmor expression-injection posture).
+    env:
+      TAG: ${{ inputs.tag }}
+    steps:
+      - name: 'Validate release tag'
+        # code-is-law: allow-run
+        run: |
+          set -eo pipefail
+          if [[ ! "$TAG" =~ ^(.+/)?v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::tag '$TAG' is not vX.Y.Z (or <subdir>/vX.Y.Z for a nested module)"
+            exit 1
+          fi
+          echo "tag shape OK: $TAG"
+
+      # Inline git fetch, not a local composite: nothing has checked the repo
+      # out yet, so ./.github/actions/* is not on disk. Not actions/checkout
+      # either - the pulk ships no third-party actions. Full history AND tags,
+      # which is what the release derivation reads.
+      - name: Checkout the exact tag
+        shell: bash
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          SERVER_URL: ${{ github.server_url }}
+          REPOSITORY: ${{ github.repository }}
+          TARGET_REF: ${{ inputs.tag }}
+        # code-is-law: allow-run
+        run: |
+          set -euo pipefail
+          git init -q
+          git config --local advice.detachedHead false
+          git remote remove origin 2>/dev/null || true
+          git remote add origin "${SERVER_URL}/${REPOSITORY}"
+          FETCH_ARGS=(--tags --prune origin "${TARGET_REF}")
+          if [ -n "${GITHUB_TOKEN}" ]; then
+            AUTH_B64="$(printf 'x-access-token:%s' "${GITHUB_TOKEN}" | base64 | tr -d '\n')"
+            export GIT_CONFIG_COUNT=1
+            export GIT_CONFIG_KEY_0="http.${SERVER_URL}/.extraheader"
+            export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic ${AUTH_B64}"
+            git fetch "${FETCH_ARGS[@]}"
+          else
+            git fetch "${FETCH_ARGS[@]}"
+          fi
+          git checkout -q --detach FETCH_HEAD
+
+      - parallel:
+          - name: 'Verify remote tag'
+            env:
+              GH_TOKEN: ${{ github.token }}
+            run: node .pulk/scripts/ci/publish-go-steps.mts verify-tag
+
+          - name: 'Verify target module'
+            run: node .pulk/scripts/ci/publish-go-steps.mts verify-module
+
+      # The pulk's Go toolchain, not actions/setup-go: it downloads the pinned
+      # tarball from go.dev and puts it on PATH.
+      #
+      # No cache inputs, and none are missing. The cache dance this replaced
+      # existed to dodge setup-go's OWN failure - its cache-restore throws
+      # "unable to cache dependencies" when cache-dependency-path hashes zero
+      # files, which a stdlib-only module (no go.sum) always does, killing an
+      # otherwise publishable module at "Set up Go". Without that action the
+      # failure mode is gone; a module download on a publish run is cheap.
+      - parallel:
+          - name: Set up Go (pinned from the target module's go.mod)
+            uses: ./.github/actions/pulk/setup-go-toolchain
+            with:
+              go-version-file: ${{ env.MODULE_DIR }}/go.mod
+
+          - name: Assert Go checksum verification is not disabled
+            run: node .pulk/scripts/ci/publish-go-steps.mts assert-checksum
+
+          - name: 'Verify go.mod directives'
+            working-directory: ${{ env.MODULE_DIR }}
+            run: node "$GITHUB_WORKSPACE/.pulk/scripts/ci/publish-go-steps.mts" verify-go-mod
+
+      - name: Verify gate (module path, vet, build, test, mod verify)
+        working-directory: ${{ env.MODULE_DIR }}
+        run: node "$GITHUB_WORKSPACE/.pulk/scripts/ci/publish-go-steps.mts" verify-gate
+
+      - name: 'Govulncheck (pinned tool version; advisory findings)'
+        working-directory: ${{ env.MODULE_DIR }}
+        run: node "$GITHUB_WORKSPACE/.pulk/scripts/ci/publish-go-steps.mts" govulncheck
+
+      - name: Dry-run plan (default; no proxy/checksum call is made)
+        if: ${{ inputs.publish != true }}
+        run: node .pulk/scripts/ci/publish-go-steps.mts dry-run
+
+      - name: Warm + verify the public proxy and checksum log (real publish)
+        if: ${{ inputs.publish == true }}
+        env:
+          # PUBLIC proxy WITHOUT `direct` — a proxy miss must hard-fail (real verification,
+          # not a silent git-host fallback). GOSUMDB stays on so go mod download cross-checks
+          # the transparency log and errors on any tamper / moved-tag checksum mismatch.
+          GOPROXY: https://proxy.golang.org
+          GOSUMDB: sum.golang.org
+        run: node .pulk/scripts/ci/publish-go-steps.mts warm-and-verify

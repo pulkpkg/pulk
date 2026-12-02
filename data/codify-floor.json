@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "minIntentsPct": 100,
+  "minHelpPct": 100,
+  "minMutatesPct": 100,
+  "minTaskIntentsPct": 100,
+  "minOperatorRecipesPct": 54.3,
+  "minReplacesCount": 163,
+  "minRecipesCount": 117,
+  "minAutofixCheckersCount": 24,
+  "minRoutingAccuracyPct": 100,
+  "maxBrokenScriptImports": 0,
+  "maxSkillMultilineBashCount": 0,
+  "maxSkillRawCliCount": 14,
+  "maxWorkflowLongRunCount": 0,
+  "maxShipAndTemplateWorkflowLongRuns": 0,
+  "maxWorkflowAllowRunCount": 66
+}
